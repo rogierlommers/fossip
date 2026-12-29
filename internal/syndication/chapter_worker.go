@@ -182,7 +182,25 @@ func (s *ChapterService) nextTargets(ctx context.Context, seen map[int64]bool) (
 // lookup resolves one episode and reports whether the drain may continue.
 func (s *ChapterService) lookup(ctx context.Context, target podcast.ChapterTarget) bool {
 	started := time.Now()
-	source, chapters, err := s.fetcher.FetchChapters(ctx, target)
+	var source podcast.ChapterSource
+	var chapters []podcast.Chapter
+	stored := false
+	err := contained(s.logger, "chapter lookup", target.EpisodeID, func() (err error) {
+		source, chapters, err = s.fetcher.FetchChapters(ctx, target)
+		return err
+	})
+	var saveErr error
+	if err == nil {
+		saveErr = contained(s.logger, "chapter save", target.EpisodeID, func() (err error) {
+			stored, err = s.repository.SaveEpisodeChapters(ctx, target, source, chapters)
+			return err
+		})
+		if errors.Is(saveErr, errCrashed) {
+			// These chapters would crash every time: count it as a failed
+			// lookup, so its retries end and other episodes get their turn.
+			err = saveErr
+		}
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return false // canceled lookups are not failures
@@ -204,10 +222,9 @@ func (s *ChapterService) lookup(ctx context.Context, target podcast.ChapterTarge
 			"attempt", target.Attempts+1, "will_retry", retryAt != nil, "duration", time.Since(started), "error", err)
 		return true
 	}
-	stored, err := s.repository.SaveEpisodeChapters(ctx, target, source, chapters)
-	if err != nil {
+	if saveErr != nil {
 		if ctx.Err() == nil {
-			s.logger.Warn("failed to store chapters", "episode_id", target.EpisodeID, "error", err)
+			s.logger.Warn("failed to store chapters", "episode_id", target.EpisodeID, "error", saveErr)
 		}
 		return false
 	}

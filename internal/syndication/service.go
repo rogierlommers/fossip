@@ -76,7 +76,11 @@ func (s *Service) Refresh(ctx context.Context, feedID int64) error {
 		s.logger.Warn("feed refresh failed", "feed_id", feedID, "duration", time.Since(started), "error", err)
 		return err
 	}
-	result, err := s.fetcher.Fetch(ctx, feed)
+	var result FetchResult
+	err = contained(s.logger, "feed fetch", feedID, func() (err error) {
+		result, err = s.fetcher.Fetch(ctx, feed)
+		return err
+	})
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
 			s.logger.Debug("feed refresh canceled", "feed_id", feedID, "feed_title", feed.Title, "duration", time.Since(started))
@@ -101,7 +105,16 @@ func (s *Service) Refresh(ctx context.Context, feedID int64) error {
 			"feed_id", feedID, "feed_title", result.Feed.Title,
 			"stored", len(result.Feed.Episodes), "skipped", result.Feed.SkippedEpisodes)
 	}
-	if err := s.repository.SaveParsedFeed(ctx, feedID, result.Feed, feed.LastSuccess == nil); err != nil {
+	err = contained(s.logger, "feed save", feedID, func() error {
+		return s.repository.SaveParsedFeed(ctx, feedID, result.Feed, feed.LastSuccess == nil)
+	})
+	if err != nil {
+		if errors.Is(err, errCrashed) {
+			// The feed's own content is the cause, so its status should say so.
+			if markErr := s.repository.MarkFeedError(ctx, feedID, err); markErr != nil {
+				s.logger.Error("failed to record feed refresh error", "feed_id", feedID, "error", markErr)
+			}
+		}
 		s.logger.Warn("feed refresh failed", "feed_id", feedID, "feed_title", feed.Title, "duration", time.Since(started), "error", err)
 		return err
 	}
