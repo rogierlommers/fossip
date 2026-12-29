@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* FossipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* FossipApp.swift */; };
 		A1000000000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* Assets.xcassets */; };
+		A1000000000000000000F003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000F003 /* PrivacyInfo.xcprivacy */; };
 		A1000000000000000000000C /* FossipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* FossipTests.swift */; };
 		A10000000000000000000011 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* CarPlaySceneDelegate.swift */; };
 		A10000000000000000000012 /* CarPlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* CarPlayController.swift */; };
@@ -31,6 +32,7 @@
 		A20000000000000000000001 /* FossipApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FossipApp.swift; sourceTree = "<group>"; };
 		A2000000000000000000000B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2000000000000000000F003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A2000000000000000000000D /* FossipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FossipTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* Fossip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fossip.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000000000000000000000F /* FossipTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FossipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -79,6 +81,7 @@
 				A20000000000000000000013 /* CarPlay.entitlements */,
 				A2000000000000000000000B /* Assets.xcassets */,
 				A2000000000000000000000C /* Info.plist */,
+				A2000000000000000000F003 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Fossip;
 			sourceTree = "<group>";
@@ -189,6 +192,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000B /* Assets.xcassets in Resources */,
+				A1000000000000000000F003 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
