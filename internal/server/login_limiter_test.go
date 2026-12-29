@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
+	authn "github.com/rogierlommers/fossip/internal/auth"
 )
 
 func TestLoginLimiterAllowsABurstThenOneAttemptPerInterval(t *testing.T) {
@@ -80,9 +80,9 @@ func TestAPISessionRefusesLoginsFromAnAddressThatSpentItsAttempts(t *testing.T) 
 		t.Fatalf("New() error = %v", err)
 	}
 	login := func(remoteAddress string) *httptest.ResponseRecorder {
-		request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/session", strings.NewReader(`{"username":"listener","password":"password"}`))
+		request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/session", strings.NewReader(`{"username":"listener","password":"password"}`))
 		request.Header.Set("Content-Type", "application/json")
-		request.Header.Set("X-CastDock-Client", "ios")
+		request.Header.Set("X-Fossip-Client", "ios")
 		request.RemoteAddr = remoteAddress
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)

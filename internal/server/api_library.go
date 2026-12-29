@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
-	"github.com/rlommers/castdock/internal/syndication"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
+	"github.com/rogierlommers/fossip/internal/syndication"
 )
 
 const (
@@ -342,7 +342,7 @@ func (s *Server) apiImportOPML(w http.ResponseWriter, r *http.Request) {
 		s.writeAPIError(w, http.StatusConflict, "import_in_progress", "Another OPML import is still running. Wait for it to finish before importing again.")
 		return
 	case errors.Is(err, syndication.ErrShuttingDown):
-		s.writeAPIError(w, http.StatusServiceUnavailable, "service_shutting_down", "CastDock is shutting down. Try the import again after it restarts.")
+		s.writeAPIError(w, http.StatusServiceUnavailable, "service_shutting_down", "Fossip is shutting down. Try the import again after it restarts.")
 		return
 	case err != nil:
 		s.apiInternalError(w, r, err)
@@ -414,7 +414,7 @@ func (s *Server) apiExportOPML(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/x-opml; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="castdock-subscriptions-%s.opml"`, time.Now().Format("2006-01-02")))
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="fossip-subscriptions-%s.opml"`, time.Now().Format("2006-01-02")))
 	_, _ = w.Write(contents)
 }
 

@@ -13,7 +13,7 @@ const queryClient = createQueryClient();
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {
-  throw new Error("CastDock root element is missing.");
+  throw new Error("Fossip root element is missing.");
 }
 
 createRoot(rootElement).render(

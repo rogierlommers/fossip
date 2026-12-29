@@ -6,13 +6,13 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 
-PROJECT = Path(__file__).resolve().parents[1] / "CastDock.xcodeproj"
+PROJECT = Path(__file__).resolve().parents[1] / "Fossip.xcodeproj"
 VARIANTS = {
-    "CastDock": ("Debug", "Release", "", "Automatic"),
-    "CastDock CarPlay": (
+    "Fossip": ("Debug", "Release", "", "Automatic"),
+    "Fossip CarPlay": (
         "CarPlay Debug",
         "CarPlay Release",
-        "CastDock/CarPlay.entitlements",
+        "Fossip/CarPlay.entitlements",
         "Manual",
     ),
 }
@@ -60,7 +60,7 @@ for scheme, (debug, release, entitlements, signing_style) in VARIANTS.items():
         settings = next(
             item["buildSettings"]
             for item in json.loads(output)
-            if item["target"] == "CastDock"
+            if item["target"] == "Fossip"
         )
         check(
             settings.get("CODE_SIGN_ENTITLEMENTS", "") == entitlements,

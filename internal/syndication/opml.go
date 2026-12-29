@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 var ErrNoFeeds = errors.New("OPML contains no valid podcast feed URLs")
@@ -80,7 +80,7 @@ func ParseOPML(reader io.Reader) ([]string, error) {
 }
 
 func ExportOPML(feeds []podcast.Feed) ([]byte, error) {
-	document := opmlExportDocument{Version: "2.0", Head: opmlExportHead{Title: "CastDock subscriptions"}}
+	document := opmlExportDocument{Version: "2.0", Head: opmlExportHead{Title: "Fossip subscriptions"}}
 	for _, feed := range feeds {
 		title := strings.TrimSpace(feed.Title)
 		if title == "" {

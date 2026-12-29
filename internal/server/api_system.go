@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/version"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/version"
 )
 
 type apiHistoryResponse struct {

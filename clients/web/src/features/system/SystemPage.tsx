@@ -57,7 +57,7 @@ function NetworkEventsPage() {
 
 function GeneralSections({ system }: { system: System }) {
   const runtimeRows: DefinitionRow[] = [
-    ["CastDock version", system.runtime.applicationVersion],
+    ["Fossip version", system.runtime.applicationVersion],
     ["Go version", system.runtime.goVersion],
     ["Started", formatDate(system.runtime.startedAt)],
     ["Uptime", system.runtime.uptime],
@@ -115,7 +115,7 @@ function NetworkEvents({ connection, events, ready }: { connection: NetworkEvent
   const fresh = useFreshKeys(rows.map((row) => row.key), ready);
   return (
     <section aria-labelledby="network-events-heading" className="system-section">
-      <div className="section-heading"><div><p className="eyebrow">Current process</p><h2 id="network-events-heading">Last network events</h2><p>Most recent client requests, newest first. Events are cleared when CastDock restarts.</p></div><span className={`read-only-badge connection-${connection}`} role="status">{connectionLabel(connection)}</span></div>
+      <div className="section-heading"><div><p className="eyebrow">Current process</p><h2 id="network-events-heading">Last network events</h2><p>Most recent client requests, newest first. Events are cleared when Fossip restarts.</p></div><span className={`read-only-badge connection-${connection}`} role="status">{connectionLabel(connection)}</span></div>
       {rows.length === 0 ? <p className="empty-state">No client network events recorded since startup.</p> : (
         <ol aria-label="Network events" className="network-event-list">
           {rows.map(({ event, key }) => {

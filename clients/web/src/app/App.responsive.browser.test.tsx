@@ -215,7 +215,7 @@ describe.each([320, 375, 1280])("authenticated shell at %ipx", (width) => {
   });
 
   it("keeps responsive navigation, episode actions, subscription form, and player controls operable", async () => {
-    expect(document.querySelector("[data-testid=castdock-audio]")).toBeNull();
+    expect(document.querySelector("[data-testid=fossip-audio]")).toBeNull();
     await page.viewport(width, width === 320 ? 568 : 900);
     const fetchMock = vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
       const path = String(input);

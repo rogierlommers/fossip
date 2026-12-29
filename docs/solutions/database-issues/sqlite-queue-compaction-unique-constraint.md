@@ -42,7 +42,7 @@ so small or insertion-ordered test queues did not expose it.
 ## Solution
 
 Move affected positions into a disjoint temporary range before calculating
-their final values. CastDock uses negative positions inside the same
+their final values. Fossip uses negative positions inside the same
 transaction:
 
 ```go

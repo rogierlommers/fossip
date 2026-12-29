@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/syndication"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/syndication"
 )
 
 func TestArchiveSearchRejectsAnOverlongTerm(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
 	for length, want := range map[int]int{apiMaxSearchRunes: http.StatusOK, apiMaxSearchRunes + 1: http.StatusBadRequest} {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/archive?q="+strings.Repeat("a", length), nil)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/archive?q="+strings.Repeat("a", length), nil)
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
 		if response.Code != want {
@@ -53,8 +53,8 @@ func TestMarkEpisodePlayedPassesTheClientTimestamp(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			repository := &fakeRepository{}
 			server := newTestServer(t, repository)
-			request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/played", strings.NewReader(test.body))
-			request.Header.Set("X-CastDock-Client", "ios")
+			request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/played", strings.NewReader(test.body))
+			request.Header.Set("X-Fossip-Client", "ios")
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
 			if response.Code != test.status {
@@ -97,8 +97,8 @@ func TestRequestOwnedFeedFetchesEndWhenShutdownStarts(t *testing.T) {
 			service := syndication.NewService(context.Background(), repository, syndication.NewFetcher(30*time.Second, 1<<20, true), logger, 1)
 			server := newTestServerWithService(t, &fakeRepository{}, service)
 
-			request := httptest.NewRequest(test.method, "http://castdock.test"+test.path, strings.NewReader(strings.Replace(test.body, "FEED", feedServer.URL, 1)))
-			request.Header.Set("Origin", "http://castdock.test")
+			request := httptest.NewRequest(test.method, "http://fossip.test"+test.path, strings.NewReader(strings.Replace(test.body, "FEED", feedServer.URL, 1)))
+			request.Header.Set("Origin", "http://fossip.test")
 			response := httptest.NewRecorder()
 			finished := make(chan struct{})
 			go func() {

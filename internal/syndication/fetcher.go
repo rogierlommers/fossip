@@ -16,8 +16,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/mmcdole/gofeed"
-	contenthtml "github.com/rlommers/castdock/internal/content"
-	"github.com/rlommers/castdock/internal/podcast"
+	contenthtml "github.com/rogierlommers/fossip/internal/content"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 var ErrFeedTooLarge = errors.New("feed exceeds configured size limit")
@@ -29,7 +29,7 @@ type FetchResult struct {
 	LastModified string
 }
 
-const userAgent = "CastDock/1.0 (+self-hosted podcast reader)"
+const userAgent = "Fossip/1.0 (+self-hosted podcast reader)"
 
 type Fetcher struct {
 	client *http.Client
@@ -169,9 +169,9 @@ func (f *Fetcher) fetch(ctx context.Context, client *http.Client, feed podcast.F
 
 func feedTooLargeError(responseSize, limit int64) error {
 	if responseSize > 0 {
-		return fmt.Errorf("%w: response size %d bytes exceeds configured limit %d bytes; increase CASTDOCK_MAX_FEED_BYTES", ErrFeedTooLarge, responseSize, limit)
+		return fmt.Errorf("%w: response size %d bytes exceeds configured limit %d bytes; increase FOSSIP_MAX_FEED_BYTES", ErrFeedTooLarge, responseSize, limit)
 	}
-	return fmt.Errorf("%w: response exceeds configured limit %d bytes; increase CASTDOCK_MAX_FEED_BYTES", ErrFeedTooLarge, limit)
+	return fmt.Errorf("%w: response exceeds configured limit %d bytes; increase FOSSIP_MAX_FEED_BYTES", ErrFeedTooLarge, limit)
 }
 
 func mapFeed(feed *gofeed.Feed) podcast.ParsedFeed {
@@ -217,7 +217,7 @@ func mapFeed(feed *gofeed.Feed) podcast.ParsedFeed {
 		}
 		if episode.GUID == "" {
 			sum := sha256.Sum256([]byte(episode.Title + "\x00" + item.Published))
-			episode.GUID = "castdock:" + hex.EncodeToString(sum[:])
+			episode.GUID = "fossip:" + hex.EncodeToString(sum[:])
 		}
 		result.Episodes = append(result.Episodes, episode)
 	}

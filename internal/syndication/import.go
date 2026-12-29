@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 var (

@@ -33,7 +33,7 @@ export function NotFoundPage() {
   return (
     <section className="list-section route-section" aria-labelledby="not-found-heading">
       <div>
-        <p className="eyebrow">CastDock</p>
+        <p className="eyebrow">Fossip</p>
         <h1 id="not-found-heading" tabIndex={-1}>Page not found</h1>
       </div>
       <p>The requested page isn’t available.</p>

@@ -27,7 +27,7 @@ export function AppShell() {
   const presentation = routePresentation(location.pathname);
 
   useEffect(() => {
-    document.title = `${presentation.title} — CastDock`;
+    document.title = `${presentation.title} — Fossip`;
     if (location.pathname !== previousPathname.current) {
       if (document.querySelector('[role="dialog"]') === null) {
         mainRef.current?.querySelector<HTMLElement>("h1")?.focus();
@@ -46,7 +46,7 @@ export function AppShell() {
       <a className="skip-link" href="#main-content" onClick={skipToContent}>Skip to content</a>
 
       <aside className="sidebar">
-        <Link className="brand" to="/" aria-label="CastDock Listen">CastDock</Link>
+        <Link className="brand" to="/" aria-label="Fossip Listen">Fossip</Link>
         <nav className="primary-nav" aria-label="Sidebar"><PrimaryLinks /></nav>
         <div className="sidebar-footer">
           <button

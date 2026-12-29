@@ -13,9 +13,9 @@ deepened: 2026-11-20
 
 ## Goal Capsule
 
-- **Objective:** Give browser users the same coherent listening workflow as the iOS app without interrupting playback when they navigate, while retaining CastDock's web-only library and operator capabilities.
+- **Objective:** Give browser users the same coherent listening workflow as the iOS app without interrupting playback when they navigate, while retaining Fossip's web-only library and operator capabilities.
 - **Means:** Replace the Go-rendered application interface with one responsive web client that the Go service ships as embedded static assets. (KTD1, KTD7)
-- **Product authority:** This Product Contract defines the user-visible scope; CastDock's existing backend domain rules remain authoritative for podcast, queue, lifecycle, playback, authentication, and system behavior.
+- **Product authority:** This Product Contract defines the user-visible scope; Fossip's existing backend domain rules remain authoritative for podcast, queue, lifecycle, playback, authentication, and system behavior.
 - **Open blockers:** None.
 - **Execution profile:** Four dependency-ordered pull requests keep the existing interface usable until final cutover; each merged PR leaves the default branch shippable.
 - **Stop conditions:** Stop before cutover if API parity, iOS compatibility, authentication boundaries, show-note sanitization, or persistent-player browser checks fail.
@@ -27,12 +27,12 @@ deepened: 2026-11-20
 
 ### Summary
 
-CastDock will provide a responsive, iOS-style web application with persistent playback and client-side navigation.
+Fossip will provide a responsive, iOS-style web application with persistent playback and client-side navigation.
 It will combine the shared iOS listening experience with web-only Library, Play History, and System areas while removing the Go-rendered application interface.
 
 ### Problem Frame
 
-CastDock currently maintains separate web and iOS interaction designs for the same listening workflow.
+Fossip currently maintains separate web and iOS interaction designs for the same listening workflow.
 This duplication makes product changes harder to carry consistently across clients.
 
 The web interface also relies on full-page navigation.
@@ -41,7 +41,7 @@ Moving between listening and management screens can interrupt playback and makes
 ### Key Decisions
 
 - **Replace every Go-rendered application screen** (session-settled: user-approved — chosen over migrating only Home and the player so duplicated web presentation is removed completely). Governs R1, R20.
-- **Keep one production service** (session-settled: user-approved — chosen over a separate web container to preserve CastDock's current deployment shape). Governs R20.
+- **Keep one production service** (session-settled: user-approved — chosen over a separate web container to preserve Fossip's current deployment shape). Governs R20.
 - **Use an adaptive iOS-style shell.** A desktop sidebar becomes tab-based navigation on smaller screens. Governs R2.
 - **Use one expandable persistent player.** A mini-player remains available throughout the application and opens the complete player instead of duplicating Now Playing on Listen. Governs R3, R4.
 - **Match iOS interactions rather than only its appearance.** Shared workflows use the same concepts, action names, controls, row expansion, and state handling, adapted to browser input and screen size. Governs R5, R6, R7, R8, R9.
@@ -109,7 +109,7 @@ flowchart TB
 ### Key Flows
 
 - F1. Sign in and enter the application
-  - **Trigger:** A user opens CastDock without a valid session while authentication is enabled.
+  - **Trigger:** A user opens Fossip without a valid session while authentication is enabled.
   - **Steps:** The client presents sign-in, submits credentials to the service, and opens Listen after authentication succeeds; authentication failure remains on sign-in with an actionable error.
   - **Outcome:** The user reaches the application without credentials being persisted in client-side storage.
   - **Covers R1, R22.**
@@ -141,7 +141,7 @@ flowchart TB
 ### Acceptance Examples
 
 - AE1. **Covers R3, R4, R11.** Given an episode is playing, when the user moves from Listen to Library and then System, then audio continues, the mini-player retains the same episode and progress, and synchronization continues.
-- AE2. **Covers R2, R5, R6.** Given the same authenticated account, when CastDock is opened on a wide screen and a narrow touch screen, then the primary areas remain available through the adaptive navigation and all episode and player actions remain operable.
+- AE2. **Covers R2, R5, R6.** Given the same authenticated account, when Fossip is opened on a wide screen and a narrow touch screen, then the primary areas remain available through the adaptive navigation and all episode and player actions remain operable.
 - AE3. **Covers R9, R12.** Given the active episode came from Up Next and another episode follows it, when playback completes, then the completed episode is archived, the visible queue compacts, and the next episode starts.
 - AE4. **Covers R11.** Given two clients submit playback updates out of order, when the older timestamp reaches the server last, then the newer saved state remains authoritative.
 - AE5. **Covers R13.** Given a browser does not support system media controls, when an episode plays, then the in-application player remains fully usable without presenting system-control support as an error.
@@ -177,7 +177,7 @@ flowchart TB
 
 - GitHub issue [#27, "Extract webplayer as dedicated element"](https://github.com/rogierlommers/castdock/issues/27) establishes the separate static-client direction and the one-service production boundary.
 - `docs/plans/2026-11-07-1513-ios-mvp-plan.md` records the native client's original product contract and platform-specific exclusions.
-- `clients/ios/CastDock/HomeView.swift`, `clients/ios/CastDock/AppModel.swift`, and `clients/ios/CastDock/PlayerController.swift` define the current shared listening interactions.
+- `clients/ios/Fossip/HomeView.swift`, `clients/ios/Fossip/AppModel.swift`, and `clients/ios/Fossip/PlayerController.swift` define the current shared listening interactions.
 - `web/templates/`, `web/static/`, and `internal/server/server.go` establish the web capabilities that must remain available after the transition.
 
 ---
@@ -194,7 +194,7 @@ flowchart TB
 - KTD4. **Let TanStack Query own server state and a top-level player provider own playback state.** Route transitions may replace page components, but they never remount the single audio element or its sync controller. Governs R3, R4, R7-R13.
 - KTD5. **Load the SPA shell publicly and protect data at the API boundary.** A public session-status contract chooses sign-in or the application, while Go remains the sole authority for opaque cookie creation, validation, expiry, and revocation. Governs R1, R20, R22.
 - KTD6. **Sanitize publisher markup at both boundaries.** Keep backend response sanitization and sanitize again immediately before React renders show-note HTML; permit only safe HTTP(S) links and never render persisted markup directly. Governs R7, R10, R16, R18.
-- KTD7. **Generate production assets during development, CI, and container builds.** Vite writes an untracked bundle to `web/dist`; Go embeds that completed bundle, and production still runs only the CastDock binary. (session-settled: user-approved — chosen over a separate web container to preserve the single-service deployment). Governs R20.
+- KTD7. **Generate production assets during development, CI, and container builds.** Vite writes an untracked bundle to `web/dist`; Go embeds that completed bundle, and production still runs only the Fossip binary. (session-settled: user-approved — chosen over a separate web container to preserve the single-service deployment). Governs R20.
 - KTD8. **Serve client routes through one SPA fallback.** Go serves hashed assets with immutable caching, serves `index.html` without long-lived caching, and leaves `/api/*`, `/swagger/*`, and `/healthz` outside the fallback. Governs R1, R2, R21.
 - KTD9. **Use additive delivery until the final cutover.** API and client work land while templates remain available; the final group switches the root handler and then removes form routes, templates, and legacy scripts. Governs R1, R20, R21.
 - KTD10. **Test user behavior at three layers.** Go handler tests prove contracts and security, Vitest with Testing Library proves component interactions, and a focused Vitest browser project plus browser QA proves route changes do not remount playback. Governs R3-R6, R22.
@@ -286,7 +286,7 @@ flowchart TB
   Source[clients/web source] --> Node[Node 24 build and tests]
   Node --> Dist[web/dist production bundle]
   Dist --> Go[Go compile and embed]
-  Go --> Binary[Single CastDock binary]
+  Go --> Binary[Single Fossip binary]
   Binary --> Container[Existing single-service container]
 ```
 
@@ -376,7 +376,7 @@ The only deployment ordering rule is that the final cutover cannot precede the a
 
 - Vite's backend-integration guidance supports a generated production bundle and traditional backend ownership; this plan uses the simpler static `index.html` output because Go serves the whole SPA rather than injecting Vite entries into server templates.
 - React Router's declarative browser router fits the client-owned route structure and requires Go's non-API fallback to return the SPA shell.
-- TanStack Query's server-state ownership fits CastDock's API-backed lists and mutations without moving canonical lifecycle state into React.
+- TanStack Query's server-state ownership fits Fossip's API-backed lists and mutations without moving canonical lifecycle state into React.
 - Vitest shares Vite configuration, and current Vitest requires Node 22.12 or newer; Node 24 is the CI and container build baseline.
 - Testing Library's user-facing query model supports the accessibility requirement and avoids tests coupled to React component internals.
 - `docs/solutions/integration-issues/native-writes-must-use-api-routes.md` requires native writes to remain under `/api/*` rather than weakening browser-origin checks.
@@ -498,7 +498,7 @@ The only deployment ordering rule is that the final cutover cannot precede the a
 5. Give every interactive control a minimum 44-by-44 CSS-pixel pointer target through shared tokens and control primitives, including icon controls, mobile tabs, player controls, episode actions, and queue movement.
 6. Ignore production bundles and test artifacts while committing the lockfile and generated transport types.
 
-**Patterns to follow:** iOS hierarchy and interaction names in `clients/ios/CastDock/HomeView.swift` and `clients/ios/CastDock/EpisodeRow.swift`; current CSP-compatible external asset model.
+**Patterns to follow:** iOS hierarchy and interaction names in `clients/ios/Fossip/HomeView.swift` and `clients/ios/Fossip/EpisodeRow.swift`; current CSP-compatible external asset model.
 
 **Test scenarios:**
 - API client decodes success, no-content, structured error, malformed response, and unauthorized responses.
@@ -558,7 +558,7 @@ The only deployment ordering rule is that the final cutover cannot precede the a
 
 **Execution note:** Prove player persistence with a browser test before adding the remaining listening controls.
 
-**Patterns to follow:** `clients/ios/CastDock/AppModel.swift`, `clients/ios/CastDock/PlayerController.swift`, `clients/ios/CastDock/HomeView.swift`, and current playback request validation.
+**Patterns to follow:** `clients/ios/Fossip/AppModel.swift`, `clients/ios/Fossip/PlayerController.swift`, `clients/ios/Fossip/HomeView.swift`, and current playback request validation.
 
 **Test scenarios:**
 - Covers F2 / AE1. Starting an episode, navigating through every route, and returning to Listen keeps the same audio node, position, rate, and play/pause state.
@@ -688,7 +688,7 @@ Run focused checks while implementing each unit, then run the final sequence in 
 | Go static checks | `go vet ./...` | U1-U3, U9 |
 | Go tests | `go test ./...` | U1-U3, U9 |
 | Go race checks | `go test -race ./...` | U1-U3, U9 |
-| iOS compatibility | `xcodebuild -project clients/ios/CastDock.xcodeproj -scheme CastDock -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test` | PR1 and U9 when the documented simulator is available |
+| iOS compatibility | `xcodebuild -project clients/ios/Fossip.xcodeproj -scheme Fossip -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test` | PR1 and U9 when the documented simulator is available |
 | Compose validation | `docker compose --env-file .env -f deploy/compose/compose.yaml config` | U9 when Docker and `.env` are available |
 | Container smoke | Build the production image, start it with disposable data, and verify `/healthz`, SPA assets, sign-in, and one authenticated API read | U9 |
 | Browser acceptance | Run `ce-test-browser` against the complete branch and verify AE1-AE9 in wide and narrow viewports | U9 |

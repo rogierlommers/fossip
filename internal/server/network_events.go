@@ -77,15 +77,24 @@ func (s *networkEventStore) subscribe() (<-chan struct{}, func()) {
 	}
 }
 
+// clientHeader returns the name a native client gives itself. Apps built when
+// Fossip was called CastDock still send the old header name.
+func clientHeader(r *http.Request) string {
+	if client := strings.TrimSpace(r.Header.Get("X-Fossip-Client")); client != "" {
+		return client
+	}
+	return strings.TrimSpace(r.Header.Get("X-CastDock-Client"))
+}
+
 func isClientNetworkRequest(r *http.Request) bool {
 	if r.URL.Path == "/api/openapi.yaml" {
 		return false
 	}
-	return strings.HasPrefix(r.URL.Path, "/api/") || strings.TrimSpace(r.Header.Get("X-CastDock-Client")) != ""
+	return strings.HasPrefix(r.URL.Path, "/api/") || clientHeader(r) != ""
 }
 
 func networkEventClient(r *http.Request) string {
-	client := strings.TrimSpace(r.Header.Get("X-CastDock-Client"))
+	client := clientHeader(r)
 	if client == "" {
 		if r.Header.Get("Sec-Fetch-Site") != "" || r.Header.Get("Origin") != "" || r.Header.Get("Referer") != "" {
 			return "web"

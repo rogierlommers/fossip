@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rlommers/castdock/internal/traffic"
+	"github.com/rogierlommers/fossip/internal/traffic"
 )
 
 // AddTrafficBuckets adds each bucket's counters to the stored hour, in one

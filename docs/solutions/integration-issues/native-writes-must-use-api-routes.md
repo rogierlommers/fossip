@@ -19,7 +19,7 @@ tags: [ios, api, csrf, native-client, http-403]
 ## Problem
 
 The iOS client attempted to persist playback speed through the browser form
-route. The request included `X-CastDock-Client: ios` but no browser Origin
+route. The request included `X-Fossip-Client: ios` but no browser Origin
 metadata, so write-request protection rejected it with HTTP 403 before the
 playback-options handler ran.
 
@@ -31,7 +31,7 @@ playback-options handler ran.
 ## What Didn't Work
 
 Calling a web form route from a native client does not make the route a native
-API. CastDock intentionally honors the native-client header only under `/api/`;
+API. Fossip intentionally honors the native-client header only under `/api/`;
 broadening that exception to all routes would weaken the separation between
 browser form writes and native API writes.
 
@@ -43,7 +43,7 @@ unchanged:
 ```text
 POST /api/feeds/{id}/playback-options
 Content-Type: application/json
-X-CastDock-Client: ios
+X-Fossip-Client: ios
 
 {"playbackSpeed": 1.5}
 ```
@@ -62,7 +62,7 @@ to require exact same-origin evidence.
 ## Prevention
 
 - Add every native write under `/api/` and document it in `api/openapi.yaml`.
-- Test native writes with `X-CastDock-Client` and no Origin header.
+- Test native writes with `X-Fossip-Client` and no Origin header.
 - Do not fix native 403 responses by widening the client-header exception to
   non-API routes.
 
@@ -70,5 +70,5 @@ to require exact same-origin evidence.
 
 - `internal/server/server.go`
 - `internal/server/server_test.go`
-- `clients/apple/CastDockKit/Sources/CastDockKit/APIClient.swift`
+- `clients/apple/FossipKit/Sources/FossipKit/APIClient.swift`
 - `api/openapi.yaml`

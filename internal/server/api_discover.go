@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rlommers/castdock/internal/discovery"
+	"github.com/rogierlommers/fossip/internal/discovery"
 )
 
 type apiDiscoverInfo struct {

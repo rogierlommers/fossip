@@ -28,7 +28,7 @@ go.work.sum
 # env file
 .env
 
-# Local CastDock runtime data
+# Local Fossip runtime data
 /data/
 
 # Editor/IDE
@@ -37,11 +37,11 @@ go.work.sum
 
 # MacOS
 .DS_Store
-clients/apple/ios/CastDock.xcodeproj/project.xcworkspace/xcuserdata/rlommers.xcuserdatad/UserInterfaceState.xcuserstate
+clients/apple/ios/Fossip.xcodeproj/project.xcworkspace/xcuserdata/rlommers.xcuserdatad/UserInterfaceState.xcuserstate
 
 # Apple clients: Swift package build output and per-user Xcode state
-/clients/apple/CastDockKit/.build/
-/clients/apple/CastDockKit/.swiftpm/
+/clients/apple/FossipKit/.build/
+/clients/apple/FossipKit/.swiftpm/
 xcuserdata/
 
 # Web client dependencies, generated bundles, and test artifacts

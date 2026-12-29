@@ -1,13 +1,13 @@
-# CastDock web client
+# Fossip web client
 
 This directory contains the React and TypeScript single-page application. Vite
-builds it into `../../web/dist`, where the Go service embeds it in the CastDock
+builds it into `../../web/dist`, where the Go service embeds it in the Fossip
 binary. Production does not run Node or a separate frontend service.
 
 ## Requirements
 
 - Node.js 22.22 or newer; CI and container builds use Node.js 24
-- A CastDock backend on `http://127.0.0.1:8080` for local API access
+- A Fossip backend on `http://127.0.0.1:8080` for local API access
 
 ## Development
 

@@ -147,7 +147,7 @@ export function ListenPage() {
   if (home.isError) return <section className="list-section route-section"><h1 id="listen-heading" tabIndex={-1}>Listen</h1><p role="alert">We couldn’t load Listen. Check the connection and try again.</p><Button onClick={() => void home.refetch()} type="button">Try again</Button></section>;
   return (
     <div className="listen-page">
-      <header><p className="eyebrow">CastDock</p><h1 id="listen-heading" tabIndex={-1}>Listen</h1></header>
+      <header><p className="eyebrow">Fossip</p><h1 id="listen-heading" tabIndex={-1}>Listen</h1></header>
       {mutationStatus && <p className={mutationStatus.includes("couldn’t") ? "form-error" : "secondary-text"} role={mutationStatus.includes("couldn’t") ? "alert" : "status"}>{mutationStatus}</p>}
       <p aria-label="Queue update" className="visually-hidden" role="status">{queueAnnouncement}</p>
       <EpisodeSection empty="Inbox zero" episodes={home.data?.inbox ?? []} label={`Inbox · ${home.data?.inbox.length ?? 0}`} remainingSeconds={timeLeft(home.data?.inbox ?? [])} render={(episode) => <EpisodeRow actions={inboxActions(episode)} episode={episode} key={episode.id} showReleaseDate />} />

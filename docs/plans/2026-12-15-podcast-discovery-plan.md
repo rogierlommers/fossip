@@ -29,11 +29,11 @@ They search a public podcast directory by name or browse what's trending, then s
    That keeps the Podcast Index secret on the server, keeps clients on the service API (an AGENTS.md boundary), and gives iOS the feature without more work on the server.
 3. **New `internal/discovery/` package.**
    Directory lookup isn't feed retrieval, so it doesn't belong in `internal/syndication/`.
-   It depends only on `net/http` plus a small result model. Domain packages don't import it. `cmd/castdock` wires it in, and `internal/server` exposes it.
+   It depends only on `net/http` plus a small result model. Domain packages don't import it. `cmd/fossip` wires it in, and `internal/server` exposes it.
 4. **Results are suggestions, not data.**
    Every field from the directory is untrusted. A result becomes a subscription only through `POST /api/feeds`, which fetches and validates the real feed.
 5. **Privacy is made explicit.**
-   Search terms go to a third party. The README states this, the provider can be turned off, and requests carry a generic `CastDock/<version>` User-Agent with nothing identifying.
+   Search terms go to a third party. The README states this, the provider can be turned off, and requests carry a generic `Fossip/<version>` User-Agent with nothing identifying.
 
 ## Configuration
 
@@ -41,9 +41,9 @@ These are new environment variables. They go into `internal/config`, `.env.examp
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CASTDOCK_DISCOVERY_PROVIDER` | `auto` | `auto`: Podcast Index when both keys are set, otherwise Apple. `podcastindex`, `apple`, or `off`. |
-| `CASTDOCK_PODCASTINDEX_KEY` | empty | Podcast Index API key. |
-| `CASTDOCK_PODCASTINDEX_SECRET` | empty | Podcast Index API secret. Never logged or rendered. |
+| `FOSSIP_DISCOVERY_PROVIDER` | `auto` | `auto`: Podcast Index when both keys are set, otherwise Apple. `podcastindex`, `apple`, or `off`. |
+| `FOSSIP_PODCASTINDEX_KEY` | empty | Podcast Index API key. |
+| `FOSSIP_PODCASTINDEX_SECRET` | empty | Podcast Index API secret. Never logged or rendered. |
 
 Validation: `podcastindex` with a missing key or secret is a startup error. A key without a secret, or the reverse, is also a startup error.
 

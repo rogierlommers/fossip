@@ -17,7 +17,7 @@ tags: [network-events, diagnostics, bounded-memory, sensitive-data]
 
 ## Context
 
-CastDock clients save playback every five seconds while audio is playing. Operators need to see those saves and other client requests on the System page, but full request capture would create an unbounded data set and could retain credentials, tokens, private URLs, or request bodies.
+Fossip clients save playback every five seconds while audio is playing. Operators need to see those saves and other client requests on the System page, but full request capture would create an unbounded data set and could retain credentials, tokens, private URLs, or request bodies.
 
 ## Guidance
 

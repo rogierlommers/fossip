@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rlommers/castdock/internal/version"
+	"github.com/rogierlommers/fossip/internal/version"
 )
 
 const (
@@ -50,7 +50,7 @@ func wrapClientTransport(client *http.Client, wrap func(http.RoundTripper) http.
 
 // userAgent identifies the application generically, never the user.
 func userAgent() string {
-	return "CastDock/" + version.String()
+	return "Fossip/" + version.String()
 }
 
 // getJSON performs a GET and decodes a bounded JSON response into target.

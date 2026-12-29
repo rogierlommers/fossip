@@ -13,7 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/mmcdole/gofeed"
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func TestMapFeed(t *testing.T) {
@@ -56,7 +56,7 @@ func TestFetchReportsConfiguredSizeLimit(t *testing.T) {
 	if !errors.Is(err, ErrFeedTooLarge) {
 		t.Fatalf("Fetch() error = %v, want ErrFeedTooLarge", err)
 	}
-	for _, expected := range []string{"response size 9 bytes", "configured limit 8 bytes", "CASTDOCK_MAX_FEED_BYTES"} {
+	for _, expected := range []string{"response size 9 bytes", "configured limit 8 bytes", "FOSSIP_MAX_FEED_BYTES"} {
 		if !strings.Contains(err.Error(), expected) {
 			t.Fatalf("Fetch() error missing %q: %v", expected, err)
 		}

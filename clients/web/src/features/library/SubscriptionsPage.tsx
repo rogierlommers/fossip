@@ -13,7 +13,7 @@ import { useOPMLImport } from "./opmlImport";
 
 const searchDebounceMilliseconds = 250;
 const minimumEpisodeSearchLength = 2;
-const sortStorageKey = "castdock.librarySort";
+const sortStorageKey = "fossip.librarySort";
 
 const feedSortOptions = [
   { value: "name", label: "Podcast name" },

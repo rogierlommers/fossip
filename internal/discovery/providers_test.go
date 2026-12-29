@@ -52,7 +52,7 @@ func TestPodcastIndexSignsRequests(t *testing.T) {
 	if headers.Get("Authorization") != wantSignature {
 		t.Fatalf("Authorization = %q", headers.Get("Authorization"))
 	}
-	if !strings.HasPrefix(headers.Get("User-Agent"), "CastDock/") {
+	if !strings.HasPrefix(headers.Get("User-Agent"), "Fossip/") {
 		t.Fatalf("User-Agent = %q", headers.Get("User-Agent"))
 	}
 	if strings.Contains(strings.Join(headers.Values("Authorization"), ""), "test-secret") {

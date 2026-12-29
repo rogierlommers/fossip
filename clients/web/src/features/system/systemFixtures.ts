@@ -51,7 +51,7 @@ export function withTraffic(inner: (input: RequestInfo | URL, init?: RequestInit
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.startsWith("/api/system/traffic")) {
-      const range = (new URL(url, "http://castdock.test").searchParams.get("range") ?? "24h") as Traffic["range"];
+      const range = (new URL(url, "http://fossip.test").searchParams.get("range") ?? "24h") as Traffic["range"];
       return new Response(JSON.stringify(trafficReport(range)));
     }
     return inner(input, init);

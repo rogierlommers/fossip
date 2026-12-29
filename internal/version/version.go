@@ -5,9 +5,9 @@ import "runtime/debug"
 
 // stamped is set at link time by release builds:
 //
-//	go build -ldflags "-X github.com/rlommers/castdock/internal/version.stamped=1.0.42"
+//	go build -ldflags "-X github.com/rogierlommers/fossip/internal/version.stamped=1.0.42"
 //
-// The container image passes its own tag through the CASTDOCK_VERSION build argument.
+// The container image passes its own tag through the FOSSIP_VERSION build argument.
 var stamped string
 
 // String returns the stamped release version, else the module version Go

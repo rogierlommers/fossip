@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: CastDock API
+  title: Fossip API
   version: 0.1.0
   description: |
-    HTTP endpoints used by CastDock's web player and subscription tooling.
-    CastDock is a single-user, self-hosted application with optional
+    HTTP endpoints used by Fossip's web player and subscription tooling.
+    Fossip is a single-user, self-hosted application with optional
     cookie-based authentication. Keep unauthenticated deployments on a trusted network.
     All /api/ responses use Cache-Control: no-store, including errors and event
     streams. Clients and reverse proxies must not cache these responses.
@@ -13,7 +13,7 @@ info:
     Accept-Encoding allows gzip; event streams, HEAD and range requests never are.
     Every response carries Vary: Accept-Encoding.
     When the host check is on (always without authentication, otherwise when
-    CASTDOCK_ALLOWED_HOSTS is set), every route answers 421 to a request whose
+    FOSSIP_ALLOWED_HOSTS is set), every route answers 421 to a request whose
     Host header is not an IP address, a local-only name, or a listed host; JSON
     routes answer with the HostNotAllowedAPIError response.
 servers:
@@ -314,10 +314,10 @@ paths:
       summary: Get network traffic volume over time
       description: >-
         Totals of client requests to the API (by network event description and client) and of
-        CastDock's own requests to the internet (feed refreshes, podcast previews, chapters and ID3
+        Fossip's own requests to the internet (feed refreshes, podcast previews, chapters and ID3
         reads, directory lookups). Samples are kept in hourly buckets for 31 days; the series is
         zero-filled and aligned to UTC boundaries of its bucket size. Byte counts are message bodies:
-        `bytesIn` entered CastDock and `bytesOut` left it. A compressed response to a client counts
+        `bytesIn` entered Fossip and `bytesOut` left it. A compressed response to a client counts
         at its compressed size. No URLs, hosts or search terms are recorded.
       operationId: getSystemTraffic
       parameters:
@@ -1012,7 +1012,7 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: castdock_session
+      name: fossip_session
   parameters:
     DiscoveryCountry:
       name: country
@@ -1032,7 +1032,7 @@ components:
       required: false
       schema: {type: integer, minimum: 1, maximum: 50, default: 20}
     ClientHeader:
-      name: X-CastDock-Client
+      name: X-Fossip-Client
       in: header
       required: false
       description: Native clients set this header on writes that do not carry browser Origin metadata.
@@ -1357,7 +1357,7 @@ components:
             properties:
               start: {type: string, format: date-time}
               clientBytes: {type: integer, format: int64, minimum: 0, description: Body bytes of client requests and responses}
-              upstreamBytes: {type: integer, format: int64, minimum: 0, description: Body bytes of CastDock's own internet requests and responses}
+              upstreamBytes: {type: integer, format: int64, minimum: 0, description: Body bytes of Fossip's own internet requests and responses}
         categories:
           type: array
           description: Totals per direction and category, largest volume first
@@ -1371,7 +1371,7 @@ components:
                   category: {type: string, maxLength: 128}
         clients:
           type: array
-          description: Client totals per X-CastDock-Client name, largest volume first
+          description: Client totals per X-Fossip-Client name, largest volume first
           items:
             allOf:
               - $ref: "#/components/schemas/TrafficTotals"
@@ -1385,8 +1385,8 @@ components:
       properties:
         requests: {type: integer, format: int64, minimum: 0}
         errors: {type: integer, format: int64, minimum: 0, description: Status 400 or above, or a failed upstream connection}
-        bytesIn: {type: integer, format: int64, minimum: 0, description: Body bytes that entered CastDock}
-        bytesOut: {type: integer, format: int64, minimum: 0, description: Body bytes that left CastDock}
+        bytesIn: {type: integer, format: int64, minimum: 0, description: Body bytes that entered Fossip}
+        bytesOut: {type: integer, format: int64, minimum: 0, description: Body bytes that left Fossip}
         averageMillis: {type: integer, format: int64, minimum: 0, description: Mean request duration}
     SystemConfiguration:
       type: object
@@ -1410,7 +1410,7 @@ components:
         hostCheckEnabled: {type: boolean, description: Whether requests are refused when their Host header is not an IP address, a local name, or an allowed host}
         allowedHosts:
           type: array
-          description: "Host names from CASTDOCK_ALLOWED_HOSTS; a single * turns the Host check off"
+          description: "Host names from FOSSIP_ALLOWED_HOSTS; a single * turns the Host check off"
           items: {type: string}
     DiscoveryInfo:
       type: object

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 const savedPodcastSelect = `

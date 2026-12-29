@@ -129,7 +129,7 @@ describe("DiscoverPage", () => {
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Country" }), "nl");
     await waitFor(() => expect(requests).toContain("/api/discover/trending?country=nl"));
-    expect(window.localStorage.getItem("castdock.discoverCountry")).toBe("nl");
+    expect(window.localStorage.getItem("fossip.discoverCountry")).toBe("nl");
 
     await user.type(screen.getByRole("searchbox", { name: "Search the podcast directory" }), "f");
     expect(screen.getByText("Type at least 2 characters to search.")).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("DiscoverPage", () => {
   });
 
   it("offers language and category filters for Podcast Index", async () => {
-    window.localStorage.setItem("castdock.discoverCountry", "nl");
+    window.localStorage.setItem("fossip.discoverCountry", "nl");
     const requests = stubFetch((path) => {
       if (path === "/api/discover") return json(podcastIndex);
       if (path === "/api/discover/categories") return json({ items: [{ id: "55", name: "News" }, { id: "102", name: "Technology" }] });
@@ -158,7 +158,7 @@ describe("DiscoverPage", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "en");
     await user.selectOptions(await screen.findByRole("combobox", { name: "Category" }), "102");
     await waitFor(() => expect(requests).toContain("/api/discover/trending?lang=en&category=102"));
-    expect(window.localStorage.getItem("castdock.discoverLanguage")).toBe("en");
+    expect(window.localStorage.getItem("fossip.discoverLanguage")).toBe("en");
   });
 
   it("subscribes from a tile and reports each outcome", async () => {
@@ -299,7 +299,7 @@ describe("DiscoverPage", () => {
     expect(requests).toEqual(["/api/discover"]);
   });
   it("saves a show for later from its tile and takes it off the list again", async () => {
-    // A small server: the saved list decides each trending answer's savedId, as CastDock does.
+    // A small server: the saved list decides each trending answer's savedId, as Fossip does.
     const saved = new Map<string, number>([["https://kept-earlier.example/feed", 4]]);
     const bodies: unknown[] = [];
     const shows = [podcast("Maybe Later"), podcast("Kept Earlier"), podcast("Mine Already", { subscribed: true })];

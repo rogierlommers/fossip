@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/discovery"
-	"github.com/rlommers/castdock/internal/podcast"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/discovery"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 type stubDirectory struct {
@@ -57,7 +57,7 @@ func newDiscoveryTestServer(t *testing.T, repository Repository, directory disco
 func getDiscover(t *testing.T, server *Server, target string) *httptest.ResponseRecorder {
 	t.Helper()
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test"+target, nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test"+target, nil))
 	return response
 }
 

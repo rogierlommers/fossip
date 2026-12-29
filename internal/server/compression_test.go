@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	webassets "github.com/rlommers/castdock/web"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	webassets "github.com/rogierlommers/fossip/web"
 )
 
 // inboxWithShowNotes is a library whose home response is far over the
@@ -38,7 +38,7 @@ func inboxWithShowNotes(count int) []podcast.Episode {
 
 func get(t *testing.T, handler http.Handler, path string, headers map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil)
 	for name, value := range headers {
 		request.Header.Set(name, value)
 	}
@@ -128,7 +128,7 @@ func TestHeadRequestsAreNotCompressed(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{inbox: inboxWithShowNotes(40)})
 	// A response that a GET would compress.
 	for _, path := range []string{"/api/home", "/api/openapi.yaml"} {
-		request := httptest.NewRequest(http.MethodHead, "http://castdock.test"+path, nil)
+		request := httptest.NewRequest(http.MethodHead, "http://fossip.test"+path, nil)
 		request.Header.Set("Accept-Encoding", "gzip")
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
@@ -231,7 +231,7 @@ func TestEventStreamIsNeitherCompressedNorHeldBack(t *testing.T) {
 // compress runs a handler the way the server middleware does.
 func compress(t *testing.T, acceptEncoding string, handler http.HandlerFunc) *httptest.ResponseRecorder {
 	t.Helper()
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/", nil)
 	if acceptEncoding != "" {
 		request.Header.Set("Accept-Encoding", acceptEncoding)
 	}
@@ -415,7 +415,7 @@ func TestAcceptsGzip(t *testing.T) {
 		"br, zstd":              false,
 		"gzipped":               false,
 	} {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/", nil)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/", nil)
 		if header != "" {
 			request.Header.Set("Accept-Encoding", header)
 		}

@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/mmcdole/gofeed/extensions"
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 
 // hostNotAllowedMessage is what a refused request is told. It names the
 // setting because the reader is usually the person who runs the server.
-const hostNotAllowedMessage = "This host name is not allowed. Add it to CASTDOCK_ALLOWED_HOSTS on the server, or use the server's IP address."
+const hostNotAllowedMessage = "This host name is not allowed. Add it to FOSSIP_ALLOWED_HOSTS on the server, or use the server's IP address."
 
 // localNameSuffixes are domains reserved for local use (RFC 6761, 6762 and
 // 8375, and ICANN's .internal). The public DNS never answers for them, so a

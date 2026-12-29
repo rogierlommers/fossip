@@ -843,7 +843,7 @@ describe("LibraryRoutes", () => {
   });
 
   it("sorts subscriptions by name, newest episode or date added and remembers the choice", async () => {
-    window.localStorage.removeItem("castdock.librarySort");
+    window.localStorage.removeItem("fossip.librarySort");
     const feeds = [
       { ...feed, id: 1, title: "beta Show", lastSuccess: "2026-12-01T00:00:00Z", createdAt: "2026-03-01T00:00:00Z", lastEpisodePublished: "2026-12-10T00:00:00Z" },
       { ...feed, id: 2, title: "Alpha Show", lastSuccess: "2026-12-01T00:00:00Z", createdAt: "2026-05-01T00:00:00Z", lastEpisodePublished: "2026-11-01T00:00:00Z" },
@@ -867,11 +867,11 @@ describe("LibraryRoutes", () => {
 
     await user.selectOptions(sort, "added");
     expect(order()).toEqual(["Gamma Show", "Alpha Show", "beta Show"]);
-    expect(window.localStorage.getItem("castdock.librarySort")).toBe("added");
+    expect(window.localStorage.getItem("fossip.librarySort")).toBe("added");
 
     cleanupAndRender();
     expect(await screen.findByRole("combobox", { name: "Sort by" })).toHaveValue("added");
-    window.localStorage.removeItem("castdock.librarySort");
+    window.localStorage.removeItem("fossip.librarySort");
   });
 
   it("offers Import/export as its own Library section", async () => {

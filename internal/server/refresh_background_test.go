@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/syndication"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/syndication"
 )
 
 type backgroundRefreshRepository struct {
@@ -60,8 +60,8 @@ func TestRefreshAllContinuesAfterRequestCancellation(t *testing.T) {
 	service := syndication.NewService(context.Background(), refreshRepository, syndication.NewFetcher(time.Second, 1<<20, true), logger, 1)
 	server := newTestServerWithService(t, &fakeRepository{}, service)
 
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds/refresh", nil)
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds/refresh", nil)
+	request.Header.Set("Origin", "http://fossip.test")
 	canceledContext, cancel := context.WithCancel(request.Context())
 	cancel()
 	request = request.WithContext(canceledContext)

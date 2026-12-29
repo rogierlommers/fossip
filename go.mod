@@ -1,4 +1,4 @@
-module github.com/rlommers/castdock
+module github.com/rogierlommers/fossip
 
 go 1.27
 

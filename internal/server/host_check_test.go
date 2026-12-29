@@ -17,9 +17,9 @@ func TestHostPolicyAcceptsAddressesLocalNamesAndListedHosts(t *testing.T) {
 		"[::1]:8080":                true,
 		"[fd00::20]":                true,
 		"localhost:8080":            true,
-		"castdock":                  true,
-		"castdock:8080":             true,
-		"Castdock.Local:8080":       true,
+		"fossip":                    true,
+		"fossip:8080":               true,
+		"Fossip.Local:8080":         true,
 		"nas.home.arpa":             true,
 		"podcasts.internal":         true,
 		"app.localhost:5173":        true,
@@ -69,11 +69,11 @@ func TestRequestsForAHostThatIsNotAllowedAreRefused(t *testing.T) {
 
 	shell := httptest.NewRecorder()
 	server.Handler().ServeHTTP(shell, httptest.NewRequest(http.MethodGet, "http://attacker.example:8080/", nil))
-	if shell.Code != http.StatusMisdirectedRequest || !strings.Contains(shell.Body.String(), "CASTDOCK_ALLOWED_HOSTS") {
+	if shell.Code != http.StatusMisdirectedRequest || !strings.Contains(shell.Body.String(), "FOSSIP_ALLOWED_HOSTS") {
 		t.Fatalf("shell status=%d body=%q, want 421 naming the setting", shell.Code, shell.Body.String())
 	}
 
-	for _, target := range []string{"http://192.168.1.20:8080/api/system", "http://podcasts.example.com/api/system", "http://castdock.local:8080/api/system"} {
+	for _, target := range []string{"http://192.168.1.20:8080/api/system", "http://podcasts.example.com/api/system", "http://fossip.local:8080/api/system"} {
 		recorder := httptest.NewRecorder()
 		server.Handler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, target, nil))
 		if recorder.Code != http.StatusOK {

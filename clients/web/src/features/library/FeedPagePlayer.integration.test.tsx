@@ -86,7 +86,7 @@ describe("FeedPage and PlayerProvider playback speed integration", () => {
     await user.selectOptions(await screen.findByLabelText("Playback speed"), "1.5");
 
     await waitFor(() => expect(screen.getByLabelText("active player rate")).toHaveTextContent("1.5"));
-    expect((screen.getByTestId("castdock-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
+    expect((screen.getByTestId("fossip-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
   });
 
   it("refreshes FeedPage when the player confirms a speed", async () => {
@@ -155,7 +155,7 @@ describe("FeedPage and PlayerProvider playback speed integration", () => {
     oldWrite.resolve(noContent());
     await waitFor(() => expect(screen.getByLabelText("active player rate")).toHaveTextContent("1.5"));
 
-    expect((screen.getByTestId("castdock-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
+    expect((screen.getByTestId("fossip-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
     expect(screen.getByLabelText("Playback speed")).toHaveValue("2");
     expect(screen.queryByText("Playback speed saved at 1.5×.")).not.toBeInTheDocument();
   });

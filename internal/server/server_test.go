@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/playback"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/playback"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
 )
 
 type fakeRepository struct {
@@ -172,8 +172,8 @@ func newTestServer(t *testing.T, repository Repository) *Server {
 func TestNativeAPIUpdateFeedPlaybackSpeed(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds/7/playback-options", strings.NewReader(`{"playbackSpeed":1.75}`))
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds/7/playback-options", strings.NewReader(`{"playbackSpeed":1.75}`))
+	request.Header.Set("X-Fossip-Client", "ios")
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -185,8 +185,8 @@ func TestNativeAPIUpdateFeedPlaybackSpeed(t *testing.T) {
 func TestAPIUnsubscribeFeed(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/feeds/7", nil)
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/feeds/7", nil)
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusNoContent || repository.deletedFeed != 7 {
@@ -196,8 +196,8 @@ func TestAPIUnsubscribeFeed(t *testing.T) {
 
 func TestAPIUnsubscribeFeedReportsMissingFeed(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{deleteErr: storage.ErrNotFound})
-	request := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/feeds/7", nil)
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/feeds/7", nil)
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusNotFound || !strings.Contains(response.Body.String(), "feed_not_found") {
@@ -208,7 +208,7 @@ func TestAPIUnsubscribeFeedReportsMissingFeed(t *testing.T) {
 func TestAPIUnsubscribeFeedRejectsCrossSiteWrites(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/feeds/7", nil)
+	request := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/feeds/7", nil)
 	request.Header.Set("Sec-Fetch-Site", "cross-site")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -221,8 +221,8 @@ func TestNativeAPIUpdateFeedPlaybackSpeedRejectsInvalidPayload(t *testing.T) {
 	for _, body := range []string{`{}`, `{"playbackSpeed":3.5}`, `{"playbackSpeed":1.5,"unexpected":true}`} {
 		t.Run(body, func(t *testing.T) {
 			server := newTestServer(t, &fakeRepository{})
-			request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds/7/playback-options", strings.NewReader(body))
-			request.Header.Set("X-CastDock-Client", "ios")
+			request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds/7/playback-options", strings.NewReader(body))
+			request.Header.Set("X-Fossip-Client", "ios")
 			request.Header.Set("Content-Type", "application/json")
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
@@ -247,7 +247,7 @@ func TestSharedHomeAPIUsesCanonicalEpisodeState(t *testing.T) {
 		}},
 	}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/home", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/home", nil)
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusOK || response.Header().Get("Content-Type") != "application/json" {
@@ -270,8 +270,8 @@ func TestSharedHomeAPIUsesCanonicalEpisodeState(t *testing.T) {
 func TestNativeAPIWriteUsesClientHeaderWithoutBrowserOrigin(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/queue", nil)
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/queue", nil)
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusNoContent || repository.queueID != 42 || repository.queueTarget != nil {
@@ -282,8 +282,8 @@ func TestNativeAPIWriteUsesClientHeaderWithoutBrowserOrigin(t *testing.T) {
 func TestQueueEpisodeAcceptsTransactionalPlacement(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/queue", strings.NewReader(`{"targetPosition":1}`))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/queue", strings.NewReader(`{"targetPosition":1}`))
+	request.Header.Set("Origin", "http://fossip.test")
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -297,8 +297,8 @@ func TestQueueEpisodeRejectsInvalidPlacementWithoutRepositoryCall(t *testing.T) 
 		t.Run(body, func(t *testing.T) {
 			repository := &fakeRepository{}
 			server := newTestServer(t, repository)
-			request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/queue", strings.NewReader(body))
-			request.Header.Set("Origin", "http://castdock.test")
+			request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/queue", strings.NewReader(body))
+			request.Header.Set("Origin", "http://fossip.test")
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
 			if response.Code != http.StatusBadRequest || repository.queueID != 0 || response.Header().Get("Content-Type") != "application/json" || !strings.Contains(response.Body.String(), `"code":"invalid_queue_placement"`) {
@@ -311,8 +311,8 @@ func TestQueueEpisodeRejectsInvalidPlacementWithoutRepositoryCall(t *testing.T) 
 func TestQueueEpisodeReturnsStructuredNotFound(t *testing.T) {
 	repository := &fakeRepository{queueErr: storage.ErrNotFound}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/queue", nil)
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/queue", nil)
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 
 	server.Handler().ServeHTTP(response, request)
@@ -351,7 +351,7 @@ func TestNetworkEventStoreNotifiesSubscribers(t *testing.T) {
 
 func TestMiddlewareRejectsCrossOriginWrite(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/queue/reorder", strings.NewReader(`{"episodeId":1,"targetPosition":1}`))
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/queue/reorder", strings.NewReader(`{"episodeId":1,"targetPosition":1}`))
 	request.Header.Set("Origin", "https://attacker.example")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -427,8 +427,8 @@ func TestSavePlayback(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 	body := `{"position":12.5,"duration":60,"completed":false,"playing":true,"clientUpdatedAt":"` + time.Now().UTC().Format(time.RFC3339Nano) + `"}`
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/playback", strings.NewReader(body))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/playback", strings.NewReader(body))
+	request.Header.Set("Origin", "http://fossip.test")
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -453,7 +453,7 @@ func TestAccessLogCanBeEnabledIndependently(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/", nil)
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	for _, expected := range []string{`msg="http request"`, `method=GET`, `path=/`, `status=200`, `response_bytes=`} {
@@ -472,14 +472,14 @@ func TestAuthenticationLeavesSPAShellAndHealthPublicAndProtectsAPIsAndSwagger(t 
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
-	healthRequest := httptest.NewRequest(http.MethodGet, "http://castdock.test/healthz", nil)
+	healthRequest := httptest.NewRequest(http.MethodGet, "http://fossip.test/healthz", nil)
 	healthResponse := httptest.NewRecorder()
 	server.Handler().ServeHTTP(healthResponse, healthRequest)
 	if healthResponse.Code != http.StatusOK {
 		t.Fatalf("health status = %d", healthResponse.Code)
 	}
 	shellResponse := httptest.NewRecorder()
-	server.Handler().ServeHTTP(shellResponse, httptest.NewRequest(http.MethodGet, "http://castdock.test/library", nil))
+	server.Handler().ServeHTTP(shellResponse, httptest.NewRequest(http.MethodGet, "http://fossip.test/library", nil))
 	if shellResponse.Code != http.StatusOK || !strings.Contains(shellResponse.Body.String(), `<div id="root"></div>`) {
 		t.Fatalf("public shell status=%d body=%s", shellResponse.Code, shellResponse.Body.String())
 	}
@@ -492,15 +492,15 @@ func TestAuthenticationLeavesSPAShellAndHealthPublicAndProtectsAPIsAndSwagger(t 
 	if strings.Contains(csp, "'unsafe-inline'") {
 		t.Fatalf("SPA CSP permits inline content: %s", csp)
 	}
-	apiRequest := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/queue/reorder", strings.NewReader(`{"episodeId":1,"targetPosition":1}`))
-	apiRequest.Header.Set("Origin", "http://castdock.test")
+	apiRequest := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/queue/reorder", strings.NewReader(`{"episodeId":1,"targetPosition":1}`))
+	apiRequest.Header.Set("Origin", "http://fossip.test")
 	apiResponse := httptest.NewRecorder()
 	server.Handler().ServeHTTP(apiResponse, apiRequest)
 	if apiResponse.Code != http.StatusUnauthorized {
 		t.Fatalf("unauthenticated API status = %d", apiResponse.Code)
 	}
 	swaggerResponse := httptest.NewRecorder()
-	server.Handler().ServeHTTP(swaggerResponse, httptest.NewRequest(http.MethodGet, "http://castdock.test/swagger/index.html", nil))
+	server.Handler().ServeHTTP(swaggerResponse, httptest.NewRequest(http.MethodGet, "http://fossip.test/swagger/index.html", nil))
 	if swaggerResponse.Code != http.StatusUnauthorized {
 		t.Fatalf("unauthenticated Swagger status=%d", swaggerResponse.Code)
 	}
@@ -515,9 +515,9 @@ func TestNativeAPISessionCreatesAuthenticatedCookie(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/session", strings.NewReader(`{"username":"listener","password":"password"}`))
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/session", strings.NewReader(`{"username":"listener","password":"password"}`))
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-CastDock-Client", "ios")
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusNoContent {
@@ -543,8 +543,8 @@ func TestNativeAPISessionLogoutRemainsNoContent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateSession() error = %v", err)
 	}
-	request := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/session", nil)
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/session", nil)
+	request.Header.Set("X-Fossip-Client", "ios")
 	request.AddCookie(&http.Cookie{Name: sessionCookieName, Value: token})
 	response := httptest.NewRecorder()
 
@@ -561,8 +561,8 @@ func TestSavePlaybackPreservesClientTimestamp(t *testing.T) {
 	server := newTestServer(t, repository)
 	clientUpdatedAt := time.Now().UTC().Add(-time.Minute).Truncate(time.Microsecond)
 	body := `{"position":12.5,"duration":60,"completed":false,"playing":true,"clientUpdatedAt":"` + clientUpdatedAt.Format(time.RFC3339Nano) + `"}`
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/playback", strings.NewReader(body))
-	request.Header.Set("X-CastDock-Client", "ios")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/playback", strings.NewReader(body))
+	request.Header.Set("X-Fossip-Client", "ios")
 	response := httptest.NewRecorder()
 
 	server.Handler().ServeHTTP(response, request)
@@ -579,8 +579,8 @@ func TestCompletedQueuedPlaybackReturnsNextEpisode(t *testing.T) {
 	repository := &fakeRepository{advanceQueue: true, next: podcast.Episode{ID: 99}}
 	server := newTestServer(t, repository)
 	body := `{"position":60,"duration":60,"completed":true,"playing":false,"clientUpdatedAt":"` + time.Now().UTC().Format(time.RFC3339Nano) + `"}`
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/playback", strings.NewReader(body))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/playback", strings.NewReader(body))
+	request.Header.Set("Origin", "http://fossip.test")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `"nextEpisodeUrl":"/episodes/99"`) {
@@ -591,8 +591,8 @@ func TestCompletedQueuedPlaybackReturnsNextEpisode(t *testing.T) {
 func TestReorderQueueEndpoint(t *testing.T) {
 	repository := &fakeRepository{}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/queue/reorder", strings.NewReader(`{"episodeId":42,"targetPosition":3}`))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/queue/reorder", strings.NewReader(`{"episodeId":42,"targetPosition":3}`))
+	request.Header.Set("Origin", "http://fossip.test")
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
@@ -603,13 +603,13 @@ func TestReorderQueueEndpoint(t *testing.T) {
 
 func TestSwaggerUIAndOpenAPIDocumentAreServed(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
-	specRequest := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/openapi.yaml", nil)
+	specRequest := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/openapi.yaml", nil)
 	specResponse := httptest.NewRecorder()
 	server.Handler().ServeHTTP(specResponse, specRequest)
 	if specResponse.Code != http.StatusOK || !strings.Contains(specResponse.Body.String(), "openapi: 3.0.3") {
 		t.Fatalf("OpenAPI response: status=%d body=%s", specResponse.Code, specResponse.Body.String())
 	}
-	uiRequest := httptest.NewRequest(http.MethodGet, "http://castdock.test/swagger/index.html", nil)
+	uiRequest := httptest.NewRequest(http.MethodGet, "http://fossip.test/swagger/index.html", nil)
 	uiResponse := httptest.NewRecorder()
 	server.Handler().ServeHTTP(uiResponse, uiRequest)
 	if uiResponse.Code != http.StatusOK || !strings.Contains(uiResponse.Body.String(), "openapi.yaml") {
@@ -628,8 +628,8 @@ func TestSavePlaybackReportsAMissingEpisodeAsNotFound(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 	body := `{"position":12.5,"duration":60,"completed":false,"playing":true,"clientUpdatedAt":"` + time.Now().UTC().Format(time.RFC3339Nano) + `"}`
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/episodes/42/playback", strings.NewReader(body))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/episodes/42/playback", strings.NewReader(body))
+	request.Header.Set("Origin", "http://fossip.test")
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/rlommers/castdock/internal/content"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/syndication"
+	"github.com/rogierlommers/fossip/internal/content"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/syndication"
 )
 
 // normalizePodcasts validates and cleans provider output: entries without a

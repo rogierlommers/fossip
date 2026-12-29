@@ -46,7 +46,7 @@ describe("persistent player browser integration", () => {
     playNow.click();
     (await vi.waitUntil(() => document.querySelector<HTMLButtonElement>('button[aria-label="Play now"]'))).click();
     const mini = await vi.waitUntil(() => document.querySelector<HTMLButtonElement>('[aria-label="Open full player"]'));
-    const audio = await vi.waitUntil(() => document.querySelector<HTMLAudioElement>("audio[data-testid=castdock-audio]"));
+    const audio = await vi.waitUntil(() => document.querySelector<HTMLAudioElement>("audio[data-testid=fossip-audio]"));
     audio.currentTime = 21;
     audio.playbackRate = 1.5;
     const playSpy = vi.spyOn(audio, "play").mockResolvedValue();
@@ -59,11 +59,11 @@ describe("persistent player browser integration", () => {
     const navigate = async (path: string, title: string) => {
       (document.querySelector<HTMLAnchorElement>(`a[href="${path}"]`))!.click();
       expect(location.pathname).toBe(path);
-      await vi.waitFor(() => expect(document.title).toBe(`${title} — CastDock`));
+      await vi.waitFor(() => expect(document.title).toBe(`${title} — Fossip`));
       expect(document.activeElement?.tagName).toBe("H1");
     };
     await navigate("/library", "Library");
-    expect(document.querySelector("audio[data-testid=castdock-audio]")).toBe(audio);
+    expect(document.querySelector("audio[data-testid=fossip-audio]")).toBe(audio);
     expect(audio.currentTime).toBe(21);
     expect(audio.playbackRate).toBe(1.5);
     expect(playSpy).toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("persistent player browser integration", () => {
 
     for (const [path, title] of [["/history", "Play History"], ["/system", "System"], ["/library", "Library"]]) {
       await navigate(path, title);
-      expect(document.querySelector("audio[data-testid=castdock-audio]")).toBe(audio);
+      expect(document.querySelector("audio[data-testid=fossip-audio]")).toBe(audio);
       expect(audio.currentTime).toBe(21);
       expect(document.querySelector('[aria-label="Pause"]')).not.toBeNull();
     }

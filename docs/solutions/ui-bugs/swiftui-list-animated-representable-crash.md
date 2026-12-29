@@ -58,4 +58,4 @@ animation transaction.
 
 ## Related Issues
 
-- `clients/apple/CastDockKit/Sources/CastDockKit/HomeView.swift`
+- `clients/apple/FossipKit/Sources/FossipKit/HomeView.swift`

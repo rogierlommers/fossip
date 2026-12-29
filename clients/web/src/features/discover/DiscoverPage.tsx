@@ -17,8 +17,8 @@ type DirectoryCategoryList = components["schemas"]["DirectoryCategoryList"];
 
 const searchDebounceMilliseconds = 400;
 const minimumSearchLength = 2;
-const countryStorageKey = "castdock.discoverCountry";
-const languageStorageKey = "castdock.discoverLanguage";
+const countryStorageKey = "fossip.discoverCountry";
+const languageStorageKey = "fossip.discoverLanguage";
 
 /** A curated set rather than every ISO code; labels come from the browser's locale. */
 const countryCodes = ["ar", "at", "au", "be", "br", "ca", "ch", "cl", "co", "cz", "de", "dk", "es", "fi", "fr", "gb", "ie", "in", "it", "jp", "kr", "mx", "nl", "no", "nz", "pl", "pt", "se", "tr", "us", "za"] as const;
@@ -79,7 +79,7 @@ function DirectoryPage() {
       {info.isError && <div className="list-section"><p role="alert">{errorMessage(info.error, "We couldn’t reach the podcast directory.")}</p><Button onClick={() => void info.refetch()} type="button">Try again</Button></div>}
       {info.data && (info.data.enabled
         ? <Discover info={info.data} />
-        : <div className="empty-state" role="status"><h2>Discovery is turned off</h2><p>Set <code>CASTDOCK_DISCOVERY_PROVIDER</code> to <code>auto</code>, <code>apple</code> or <code>podcastindex</code> on the server to search for podcasts. You can still add a feed by URL on <Link to="/library">Podcasts</Link>.</p></div>)}
+        : <div className="empty-state" role="status"><h2>Discovery is turned off</h2><p>Set <code>FOSSIP_DISCOVERY_PROVIDER</code> to <code>auto</code>, <code>apple</code> or <code>podcastindex</code> on the server to search for podcasts. You can still add a feed by URL on <Link to="/library">Podcasts</Link>.</p></div>)}
     </>
   );
 }

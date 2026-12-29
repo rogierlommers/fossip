@@ -9,30 +9,30 @@ import (
 
 func TestLoadDefaults(t *testing.T) {
 	for _, name := range []string{
-		"CASTDOCK_LISTEN_ADDR", "CASTDOCK_DATABASE_PATH", "CASTDOCK_REFRESH_INTERVAL",
-		"CASTDOCK_HTTP_TIMEOUT", "CASTDOCK_MAX_FEED_BYTES", "CASTDOCK_MAX_OPML_BYTES",
-		"CASTDOCK_MAX_OPML_FEEDS", "CASTDOCK_REFRESH_CONCURRENCY", "CASTDOCK_ALLOW_PRIVATE_FEEDS", "CASTDOCK_ACCESS_LOG_ENABLED", "CASTDOCK_LOG_LEVEL",
-		"CASTDOCK_AUTH_USERNAME", "CASTDOCK_AUTH_PASSWORD", "CASTDOCK_SESSION_SECRET", "CASTDOCK_SESSION_TTL",
+		"FOSSIP_LISTEN_ADDR", "FOSSIP_DATABASE_PATH", "FOSSIP_REFRESH_INTERVAL",
+		"FOSSIP_HTTP_TIMEOUT", "FOSSIP_MAX_FEED_BYTES", "FOSSIP_MAX_OPML_BYTES",
+		"FOSSIP_MAX_OPML_FEEDS", "FOSSIP_REFRESH_CONCURRENCY", "FOSSIP_ALLOW_PRIVATE_FEEDS", "FOSSIP_ACCESS_LOG_ENABLED", "FOSSIP_LOG_LEVEL",
+		"FOSSIP_AUTH_USERNAME", "FOSSIP_AUTH_PASSWORD", "FOSSIP_SESSION_SECRET", "FOSSIP_SESSION_TTL",
 	} {
 		t.Setenv(name, "")
 	}
 	// An explicitly empty value is invalid for required strings, so restore those
 	// defaults by testing only variables whose absence has different semantics.
-	t.Setenv("CASTDOCK_LISTEN_ADDR", defaultListenAddr)
-	t.Setenv("CASTDOCK_DATABASE_PATH", defaultDatabasePath)
-	t.Setenv("CASTDOCK_REFRESH_INTERVAL", defaultRefresh.String())
-	t.Setenv("CASTDOCK_HTTP_TIMEOUT", defaultHTTPTimeout.String())
-	t.Setenv("CASTDOCK_MAX_FEED_BYTES", "10485760")
-	t.Setenv("CASTDOCK_MAX_OPML_BYTES", "5242880")
-	t.Setenv("CASTDOCK_MAX_OPML_FEEDS", "500")
-	t.Setenv("CASTDOCK_REFRESH_CONCURRENCY", "4")
-	t.Setenv("CASTDOCK_ALLOW_PRIVATE_FEEDS", "false")
-	t.Setenv("CASTDOCK_ACCESS_LOG_ENABLED", "false")
-	t.Setenv("CASTDOCK_AUTH_USERNAME", "")
-	t.Setenv("CASTDOCK_AUTH_PASSWORD", "")
-	t.Setenv("CASTDOCK_SESSION_SECRET", "")
-	t.Setenv("CASTDOCK_SESSION_TTL", "720h")
-	t.Setenv("CASTDOCK_LOG_LEVEL", "info")
+	t.Setenv("FOSSIP_LISTEN_ADDR", defaultListenAddr)
+	t.Setenv("FOSSIP_DATABASE_PATH", defaultDatabasePath)
+	t.Setenv("FOSSIP_REFRESH_INTERVAL", defaultRefresh.String())
+	t.Setenv("FOSSIP_HTTP_TIMEOUT", defaultHTTPTimeout.String())
+	t.Setenv("FOSSIP_MAX_FEED_BYTES", "10485760")
+	t.Setenv("FOSSIP_MAX_OPML_BYTES", "5242880")
+	t.Setenv("FOSSIP_MAX_OPML_FEEDS", "500")
+	t.Setenv("FOSSIP_REFRESH_CONCURRENCY", "4")
+	t.Setenv("FOSSIP_ALLOW_PRIVATE_FEEDS", "false")
+	t.Setenv("FOSSIP_ACCESS_LOG_ENABLED", "false")
+	t.Setenv("FOSSIP_AUTH_USERNAME", "")
+	t.Setenv("FOSSIP_AUTH_PASSWORD", "")
+	t.Setenv("FOSSIP_SESSION_SECRET", "")
+	t.Setenv("FOSSIP_SESSION_TTL", "720h")
+	t.Setenv("FOSSIP_LOG_LEVEL", "info")
 
 	cfg, err := Load()
 	if err != nil {
@@ -47,37 +47,37 @@ func TestLoadDefaults(t *testing.T) {
 }
 
 func TestLoadRequiresBothAuthenticationCredentials(t *testing.T) {
-	t.Setenv("CASTDOCK_AUTH_USERNAME", "listener")
-	t.Setenv("CASTDOCK_AUTH_PASSWORD", "")
+	t.Setenv("FOSSIP_AUTH_USERNAME", "listener")
+	t.Setenv("FOSSIP_AUTH_PASSWORD", "")
 	if _, err := Load(); err == nil {
 		t.Fatal("Load() expected incomplete authentication error")
 	}
 }
 
 func TestLoadRequiresStrongSessionSecretWhenAuthenticationIsEnabled(t *testing.T) {
-	t.Setenv("CASTDOCK_AUTH_USERNAME", "listener")
-	t.Setenv("CASTDOCK_AUTH_PASSWORD", "password")
-	t.Setenv("CASTDOCK_SESSION_SECRET", "")
+	t.Setenv("FOSSIP_AUTH_USERNAME", "listener")
+	t.Setenv("FOSSIP_AUTH_PASSWORD", "password")
+	t.Setenv("FOSSIP_SESSION_SECRET", "")
 	if _, err := Load(); err == nil {
 		t.Fatal("Load() expected missing session-secret validation error")
 	}
 
-	t.Setenv("CASTDOCK_SESSION_SECRET", "short")
+	t.Setenv("FOSSIP_SESSION_SECRET", "short")
 	if _, err := Load(); err == nil {
 		t.Fatal("Load() expected session-secret validation error")
 	}
 
-	t.Setenv("CASTDOCK_SESSION_SECRET", "0123456789abcdef0123456789abcdef")
+	t.Setenv("FOSSIP_SESSION_SECRET", "0123456789abcdef0123456789abcdef")
 	if _, err := Load(); err != nil {
 		t.Fatalf("Load() with valid session secret error = %v", err)
 	}
 }
 
 func TestLoadRejectsInvalidValues(t *testing.T) {
-	t.Setenv("CASTDOCK_HTTP_TIMEOUT", "0")
-	t.Setenv("CASTDOCK_MAX_FEED_BYTES", "-1")
-	t.Setenv("CASTDOCK_LOG_LEVEL", "verbose")
-	t.Setenv("CASTDOCK_ACCESS_LOG_ENABLED", "sometimes")
+	t.Setenv("FOSSIP_HTTP_TIMEOUT", "0")
+	t.Setenv("FOSSIP_MAX_FEED_BYTES", "-1")
+	t.Setenv("FOSSIP_LOG_LEVEL", "verbose")
+	t.Setenv("FOSSIP_ACCESS_LOG_ENABLED", "sometimes")
 	if _, err := Load(); err == nil {
 		t.Fatal("Load() expected validation error")
 	}
@@ -106,9 +106,9 @@ func TestLoadResolvesDiscoveryProvider(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("CASTDOCK_DISCOVERY_PROVIDER", tc.provider)
-			t.Setenv("CASTDOCK_PODCASTINDEX_KEY", tc.key)
-			t.Setenv("CASTDOCK_PODCASTINDEX_SECRET", tc.secret)
+			t.Setenv("FOSSIP_DISCOVERY_PROVIDER", tc.provider)
+			t.Setenv("FOSSIP_PODCASTINDEX_KEY", tc.key)
+			t.Setenv("FOSSIP_PODCASTINDEX_SECRET", tc.secret)
 			cfg, err := Load()
 			if tc.wantErr {
 				if err == nil {
@@ -142,7 +142,7 @@ func TestLoadReadsAllowedHosts(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("CASTDOCK_ALLOWED_HOSTS", tc.raw)
+			t.Setenv("FOSSIP_ALLOWED_HOSTS", tc.raw)
 			cfg, err := Load()
 			if tc.wantErr {
 				if err == nil {
@@ -176,15 +176,15 @@ func TestHostCheckIsOnWithoutAuthenticationOrWithListedHosts(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("CASTDOCK_AUTH_USERNAME", "")
-			t.Setenv("CASTDOCK_AUTH_PASSWORD", "")
-			t.Setenv("CASTDOCK_SESSION_SECRET", "")
+			t.Setenv("FOSSIP_AUTH_USERNAME", "")
+			t.Setenv("FOSSIP_AUTH_PASSWORD", "")
+			t.Setenv("FOSSIP_SESSION_SECRET", "")
 			if tc.authenticated {
-				t.Setenv("CASTDOCK_AUTH_USERNAME", "listener")
-				t.Setenv("CASTDOCK_AUTH_PASSWORD", "password")
-				t.Setenv("CASTDOCK_SESSION_SECRET", "0123456789abcdef0123456789abcdef")
+				t.Setenv("FOSSIP_AUTH_USERNAME", "listener")
+				t.Setenv("FOSSIP_AUTH_PASSWORD", "password")
+				t.Setenv("FOSSIP_SESSION_SECRET", "0123456789abcdef0123456789abcdef")
 			}
-			t.Setenv("CASTDOCK_ALLOWED_HOSTS", tc.hosts)
+			t.Setenv("FOSSIP_ALLOWED_HOSTS", tc.hosts)
 			cfg, err := Load()
 			if err != nil {
 				t.Fatalf("Load() error = %v", err)
@@ -201,16 +201,16 @@ func TestHostCheckIsOnWithoutAuthenticationOrWithListedHosts(t *testing.T) {
 func TestLoadRejectsTheDocumentationSampleSecrets(t *testing.T) {
 	const goodSecret = "0123456789abcdef0123456789abcdef"
 	for name, test := range map[string]struct{ password, secret, want string }{
-		"earlier sample password": {"change-me", goodSecret, "CASTDOCK_AUTH_PASSWORD is still the sample value"},
-		"sample password":         {"replace-with-your-password", goodSecret, "CASTDOCK_AUTH_PASSWORD is still the sample value"},
-		"sample password, cased":  {" Change-Me ", goodSecret, "CASTDOCK_AUTH_PASSWORD is still the sample value"},
-		"earlier sample secret":   {"a real password", "output of: openssl rand -base64 48", "CASTDOCK_SESSION_SECRET is still the sample value"},
-		"sample secret":           {"a real password", "replace-with-the-output-of: openssl rand -base64 48", "CASTDOCK_SESSION_SECRET is still the sample value"},
+		"earlier sample password": {"change-me", goodSecret, "FOSSIP_AUTH_PASSWORD is still the sample value"},
+		"sample password":         {"replace-with-your-password", goodSecret, "FOSSIP_AUTH_PASSWORD is still the sample value"},
+		"sample password, cased":  {" Change-Me ", goodSecret, "FOSSIP_AUTH_PASSWORD is still the sample value"},
+		"earlier sample secret":   {"a real password", "output of: openssl rand -base64 48", "FOSSIP_SESSION_SECRET is still the sample value"},
+		"sample secret":           {"a real password", "replace-with-the-output-of: openssl rand -base64 48", "FOSSIP_SESSION_SECRET is still the sample value"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			t.Setenv("CASTDOCK_AUTH_USERNAME", "me")
-			t.Setenv("CASTDOCK_AUTH_PASSWORD", test.password)
-			t.Setenv("CASTDOCK_SESSION_SECRET", test.secret)
+			t.Setenv("FOSSIP_AUTH_USERNAME", "me")
+			t.Setenv("FOSSIP_AUTH_PASSWORD", test.password)
+			t.Setenv("FOSSIP_SESSION_SECRET", test.secret)
 			_, err := Load()
 			if err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Fatalf("Load() error = %v, want %q", err, test.want)
@@ -221,9 +221,9 @@ func TestLoadRejectsTheDocumentationSampleSecrets(t *testing.T) {
 		})
 	}
 
-	t.Setenv("CASTDOCK_AUTH_USERNAME", "me")
-	t.Setenv("CASTDOCK_AUTH_PASSWORD", "a real password that mentions change-me")
-	t.Setenv("CASTDOCK_SESSION_SECRET", goodSecret)
+	t.Setenv("FOSSIP_AUTH_USERNAME", "me")
+	t.Setenv("FOSSIP_AUTH_PASSWORD", "a real password that mentions change-me")
+	t.Setenv("FOSSIP_SESSION_SECRET", goodSecret)
 	if _, err := Load(); err != nil {
 		t.Fatalf("Load() with real values error = %v", err)
 	}

@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	apidocs "github.com/rlommers/castdock/api"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
-	"github.com/rlommers/castdock/internal/syndication"
+	apidocs "github.com/rogierlommers/fossip/api"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
+	"github.com/rogierlommers/fossip/internal/syndication"
 	"gopkg.in/yaml.v3"
 )
 
@@ -156,13 +156,13 @@ func TestAPIFeedsListAndDetail(t *testing.T) {
 	server := newLibraryAPIServer(t, repository, nil, Options{})
 
 	list := httptest.NewRecorder()
-	server.Handler().ServeHTTP(list, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds", nil))
+	server.Handler().ServeHTTP(list, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds", nil))
 	if list.Code != http.StatusOK || !strings.Contains(list.Body.String(), `"episodeCount":101`) || !strings.Contains(list.Body.String(), `"lastError":"last refresh failed"`) {
 		t.Fatalf("feed list: status=%d body=%s", list.Code, list.Body.String())
 	}
 
 	detail := httptest.NewRecorder()
-	server.Handler().ServeHTTP(detail, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds/7?page=1", nil))
+	server.Handler().ServeHTTP(detail, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds/7?page=1", nil))
 	if detail.Code != http.StatusOK {
 		t.Fatalf("feed detail: status=%d body=%s", detail.Code, detail.Body.String())
 	}
@@ -195,20 +195,20 @@ func TestAPIFeedDetailPaginationValidationAndNotFound(t *testing.T) {
 	repository := &libraryAPIRepository{fakeRepository: &fakeRepository{feed: podcast.Feed{ID: 7, EpisodeCount: 250}}}
 	server := newLibraryAPIServer(t, repository, nil, Options{})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds/7?page=2", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds/7?page=2", nil))
 	if response.Code != http.StatusOK || repository.feedEpisodeOffset != 100 || !strings.Contains(response.Body.String(), `"hasPrevious":true`) || !strings.Contains(response.Body.String(), `"hasNext":true`) {
 		t.Fatalf("page 2: status=%d offset=%d body=%s", response.Code, repository.feedEpisodeOffset, response.Body.String())
 	}
 
 	for _, page := range []string{"0", "not-a-page", "999999999999999999"} {
 		invalid := httptest.NewRecorder()
-		server.Handler().ServeHTTP(invalid, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds/7?page="+page, nil))
+		server.Handler().ServeHTTP(invalid, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds/7?page="+page, nil))
 		assertAPIError(t, invalid, http.StatusBadRequest, "invalid_page")
 	}
 
 	repository.feedErr = storage.ErrNotFound
 	notFound := httptest.NewRecorder()
-	server.Handler().ServeHTTP(notFound, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds/7", nil))
+	server.Handler().ServeHTTP(notFound, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds/7", nil))
 	assertAPIError(t, notFound, http.StatusNotFound, "feed_not_found")
 }
 
@@ -234,8 +234,8 @@ func TestAPISubscribeOutcomes(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			server := newLibraryAPIServer(t, &fakeRepository{}, test.repository, Options{})
-			request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds", strings.NewReader(`{"url":"`+test.repository.feed.URL+`"}`))
-			request.Header.Set("Origin", "http://castdock.test")
+			request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds", strings.NewReader(`{"url":"`+test.repository.feed.URL+`"}`))
+			request.Header.Set("Origin", "http://fossip.test")
 			request.Header.Set("Content-Type", "application/json")
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
@@ -252,13 +252,13 @@ func TestAPISubscribeOutcomes(t *testing.T) {
 func TestAPISubscribeRejectsInvalidPayloadAndCrossOrigin(t *testing.T) {
 	server := newLibraryAPIServer(t, &fakeRepository{}, &syndicationAPIRepository{}, Options{})
 	invalid := httptest.NewRecorder()
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds", strings.NewReader(`{"url":"file:///tmp/feed.xml"}`))
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds", strings.NewReader(`{"url":"file:///tmp/feed.xml"}`))
+	request.Header.Set("Origin", "http://fossip.test")
 	server.Handler().ServeHTTP(invalid, request)
 	assertAPIError(t, invalid, http.StatusBadRequest, "invalid_feed_url")
 
 	crossOrigin := httptest.NewRecorder()
-	request = httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds", strings.NewReader(`{"url":"https://example.com/feed.xml"}`))
+	request = httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds", strings.NewReader(`{"url":"https://example.com/feed.xml"}`))
 	request.Header.Set("Origin", "https://attacker.example")
 	server.Handler().ServeHTTP(crossOrigin, request)
 	if crossOrigin.Code != http.StatusForbidden {
@@ -268,15 +268,15 @@ func TestAPISubscribeRejectsInvalidPayloadAndCrossOrigin(t *testing.T) {
 
 	nativeRepository := &syndicationAPIRepository{feed: podcast.Feed{ID: 4, URL: "https://example.com/feed.xml"}}
 	nativeServer := newLibraryAPIServer(t, &fakeRepository{}, nativeRepository, Options{})
-	nativeRequest := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/feeds", strings.NewReader(`{"url":"https://example.com/feed.xml"}`))
-	nativeRequest.Header.Set("X-CastDock-Client", "ios")
+	nativeRequest := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/feeds", strings.NewReader(`{"url":"https://example.com/feed.xml"}`))
+	nativeRequest.Header.Set("X-Fossip-Client", "ios")
 	native := httptest.NewRecorder()
 	nativeServer.Handler().ServeHTTP(native, nativeRequest)
 	if native.Code != http.StatusOK {
 		t.Fatalf("native API write: status=%d body=%s", native.Code, native.Body.String())
 	}
-	legacyRequest := httptest.NewRequest(http.MethodPost, "http://castdock.test/feeds", strings.NewReader("url=https%3A%2F%2Fexample.com%2Ffeed.xml"))
-	legacyRequest.Header.Set("X-CastDock-Client", "ios")
+	legacyRequest := httptest.NewRequest(http.MethodPost, "http://fossip.test/feeds", strings.NewReader("url=https%3A%2F%2Fexample.com%2Ffeed.xml"))
+	legacyRequest.Header.Set("X-Fossip-Client", "ios")
 	legacy := httptest.NewRecorder()
 	nativeServer.Handler().ServeHTTP(legacy, legacyRequest)
 	if legacy.Code != http.StatusForbidden {
@@ -340,31 +340,31 @@ func TestAPIRecentAndArchivePages(t *testing.T) {
 	server := newLibraryAPIServer(t, repository, nil, Options{})
 
 	recent := httptest.NewRecorder()
-	server.Handler().ServeHTTP(recent, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/recent?page=2", nil))
+	server.Handler().ServeHTTP(recent, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/recent?page=2", nil))
 	if recent.Code != http.StatusOK || repository.recentSearch != "" || repository.recentLimit != 51 || repository.recentOffset != 50 || !strings.Contains(recent.Body.String(), `"hasPrevious":true`) || !strings.Contains(recent.Body.String(), `"hasNext":true`) || strings.Count(recent.Body.String(), `"id":`) != 50 || strings.Contains(recent.Body.String(), "bad()") {
 		t.Fatalf("recent: status=%d query=%d/%d body=%s", recent.Code, repository.recentLimit, repository.recentOffset, recent.Body.String())
 	}
 
 	filtered := httptest.NewRecorder()
-	server.Handler().ServeHTTP(filtered, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/recent?q=%20needle%20", nil))
+	server.Handler().ServeHTTP(filtered, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/recent?q=%20needle%20", nil))
 	if filtered.Code != http.StatusOK || repository.recentSearch != "needle" || repository.recentOffset != 0 {
 		t.Fatalf("filtered recent: status=%d search=%q offset=%d body=%s", filtered.Code, repository.recentSearch, repository.recentOffset, filtered.Body.String())
 	}
 	tooLong := httptest.NewRecorder()
-	server.Handler().ServeHTTP(tooLong, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/recent?q="+strings.Repeat("x", 201), nil))
+	server.Handler().ServeHTTP(tooLong, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/recent?q="+strings.Repeat("x", 201), nil))
 	if tooLong.Code != http.StatusBadRequest || !strings.Contains(tooLong.Body.String(), "invalid_search") {
 		t.Fatalf("long recent search: status=%d body=%s", tooLong.Code, tooLong.Body.String())
 	}
 
 	archive := httptest.NewRecorder()
-	server.Handler().ServeHTTP(archive, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/archive?q=%20needle%20&page=1", nil))
+	server.Handler().ServeHTTP(archive, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/archive?q=%20needle%20&page=1", nil))
 	if archive.Code != http.StatusOK || repository.state != podcast.EpisodeStateArchived || repository.search != "needle" || repository.stateLimit != 101 || repository.stateOffset != 0 || !strings.Contains(archive.Body.String(), `"hasNext":true`) || strings.Count(archive.Body.String(), `"id":`) != 100 {
 		t.Fatalf("archive: status=%d state=%q search=%q query=%d/%d body=%s", archive.Code, repository.state, repository.search, repository.stateLimit, repository.stateOffset, archive.Body.String())
 	}
 
 	repository.recentEpisodes = nil
 	empty := httptest.NewRecorder()
-	server.Handler().ServeHTTP(empty, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/recent", nil))
+	server.Handler().ServeHTTP(empty, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/recent", nil))
 	if empty.Code != http.StatusOK || !strings.Contains(empty.Body.String(), `"items":[]`) || !strings.Contains(empty.Body.String(), `"hasNext":false`) {
 		t.Fatalf("empty recent: status=%d body=%s", empty.Code, empty.Body.String())
 	}
@@ -378,7 +378,7 @@ func TestAPIEpisodeTitleSearch(t *testing.T) {
 	server := newLibraryAPIServer(t, repository, nil, Options{})
 
 	search := httptest.NewRecorder()
-	server.Handler().ServeHTTP(search, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/search?q=%20needle%20&page=2", nil))
+	server.Handler().ServeHTTP(search, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/search?q=%20needle%20&page=2", nil))
 	if search.Code != http.StatusOK || repository.titleSearch != "needle" || repository.searchLimit != 51 || repository.searchOffset != 50 || !strings.Contains(search.Body.String(), `"hasNext":true`) || !strings.Contains(search.Body.String(), `"hasPrevious":true`) || strings.Count(search.Body.String(), `"id":`) != 50 {
 		t.Fatalf("search: status=%d search=%q query=%d/%d body=%s", search.Code, repository.titleSearch, repository.searchLimit, repository.searchOffset, search.Body.String())
 	}
@@ -386,7 +386,7 @@ func TestAPIEpisodeTitleSearch(t *testing.T) {
 	calls := repository.searchCalls
 	for _, query := range []string{"", "?q=%20%20", "?q=" + strings.Repeat("a", 201), "?q=x&page=0"} {
 		invalid := httptest.NewRecorder()
-		server.Handler().ServeHTTP(invalid, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/search"+query, nil))
+		server.Handler().ServeHTTP(invalid, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/search"+query, nil))
 		if invalid.Code != http.StatusBadRequest {
 			t.Fatalf("search %q: status=%d body=%s", query, invalid.Code, invalid.Body.String())
 		}
@@ -458,7 +458,7 @@ func TestAPILibraryImportAcceptsBeforeFetchingAndReportsProgress(t *testing.T) {
 	server := newLibraryAPIServer(t, &fakeRepository{}, syndicationRepository, Options{MaxOPMLBytes: 2048, MaxOPMLFeeds: 3})
 
 	before := httptest.NewRecorder()
-	server.Handler().ServeHTTP(before, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/library/import", nil))
+	server.Handler().ServeHTTP(before, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/library/import", nil))
 	if before.Code != http.StatusOK || strings.TrimSpace(before.Body.String()) != "{}" {
 		t.Fatalf("status before import: status=%d body=%s", before.Code, before.Body.String())
 	}
@@ -500,7 +500,7 @@ func decodeImport(t *testing.T, body []byte) apiImport {
 func currentImport(t *testing.T, server *Server) apiImport {
 	t.Helper()
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/library/import", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/library/import", nil))
 	if response.Code != http.StatusOK {
 		t.Fatalf("import status: status=%d body=%s", response.Code, response.Body.String())
 	}
@@ -529,8 +529,8 @@ func waitForImportFinished(t *testing.T, server *Server) apiImport {
 func TestAPILibraryExportDownloadsValidOPML(t *testing.T) {
 	server := newLibraryAPIServer(t, &fakeRepository{feeds: []podcast.Feed{{Title: "First", URL: "https://example.com/one.xml"}, {Title: "Second", URL: "https://example.com/two.xml"}}}, nil, Options{})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/library/export.opml", nil))
-	if response.Code != http.StatusOK || response.Header().Get("Content-Type") != "text/x-opml; charset=utf-8" || !strings.Contains(response.Header().Get("Content-Disposition"), `attachment; filename="castdock-subscriptions-`) {
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/library/export.opml", nil))
+	if response.Code != http.StatusOK || response.Header().Get("Content-Type") != "text/x-opml; charset=utf-8" || !strings.Contains(response.Header().Get("Content-Disposition"), `attachment; filename="fossip-subscriptions-`) {
 		t.Fatalf("export: status=%d headers=%v body=%s", response.Code, response.Header(), response.Body.String())
 	}
 	urls, err := syndication.ParseOPML(strings.NewReader(response.Body.String()))
@@ -608,8 +608,8 @@ func TestOpenAPILibrarySecurityErrorsUseStructuredAPIError(t *testing.T) {
 }
 
 func postSameOrigin(server *Server, path string, body io.Reader) *httptest.ResponseRecorder {
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test"+path, body)
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test"+path, body)
+	request.Header.Set("Origin", "http://fossip.test")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)
 	return response
@@ -629,8 +629,8 @@ func postMultipartOPML(t *testing.T, server *Server, document string) *httptest.
 	if err := writer.Close(); err != nil {
 		t.Fatalf("close multipart writer: %v", err)
 	}
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/library/import", &body)
-	request.Header.Set("Origin", "http://castdock.test")
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/library/import", &body)
+	request.Header.Set("Origin", "http://fossip.test")
 	request.Header.Set("Content-Type", writer.FormDataContentType())
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)

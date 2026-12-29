@@ -29,4 +29,4 @@ echo "Building web client…"
 npm --prefix "$WEB_DIR" run build
 
 # The SQLite store creates the database's parent directory on startup.
-exec go run ./cmd/castdock
+exec go run ./cmd/fossip

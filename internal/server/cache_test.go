@@ -19,7 +19,7 @@ func TestAPIResponsesPreventCaching(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			cancel() // Let the event stream return after its initial snapshot.
-			request := httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil).WithContext(ctx)
+			request := httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil).WithContext(ctx)
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
 			if got := response.Header().Get("Cache-Control"); got != "no-store" {
@@ -31,7 +31,7 @@ func TestAPIResponsesPreventCaching(t *testing.T) {
 
 func TestRejectedAPIWritesPreventCaching(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
-	request := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/queue/reorder", nil)
+	request := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/queue/reorder", nil)
 	request.Header.Set("Sec-Fetch-Site", "cross-site")
 	response := httptest.NewRecorder()
 	server.Handler().ServeHTTP(response, request)

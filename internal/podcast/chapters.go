@@ -79,7 +79,7 @@ func (t ChapterTarget) LookupDue(now time.Time) bool {
 	return t.Status == ChapterStatusPending && (t.RetryAt == nil || !t.RetryAt.After(now))
 }
 
-// NormalizeChapters applies CastDock's chapter rules to untrusted input:
+// NormalizeChapters applies Fossip's chapter rules to untrusted input:
 // invalid times are dropped, chapters are ordered by start time, duplicates
 // are removed, text and links are bounded, links must be http(s), and the
 // list is capped at MaxChapters.

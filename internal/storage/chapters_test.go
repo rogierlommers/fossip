@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func openChapterTestStore(t *testing.T) (*Store, podcast.Feed) {
 	t.Helper()
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}

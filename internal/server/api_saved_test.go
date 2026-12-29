@@ -13,14 +13,14 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/discovery"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/discovery"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
 )
 
 func savedRequest(method, target, body string) *http.Request {
-	request := httptest.NewRequest(method, "http://castdock.test"+target, strings.NewReader(body))
+	request := httptest.NewRequest(method, "http://fossip.test"+target, strings.NewReader(body))
 	request.Header.Set("Sec-Fetch-Site", "same-origin")
 	return request
 }
@@ -149,24 +149,24 @@ func TestAPISavedPodcastWritesFollowTheOriginRules(t *testing.T) {
 	server := newDiscoveryTestServer(t, repository, nil, nil)
 	body := `{"feedUrl":"https://show.example/feed"}`
 
-	crossSite := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/saved-podcasts", strings.NewReader(body))
+	crossSite := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/saved-podcasts", strings.NewReader(body))
 	crossSite.Header.Set("Sec-Fetch-Site", "cross-site")
 	assertAPIError(t, serveSaved(server, crossSite), http.StatusForbidden, "cross_origin_rejected")
 
-	bare := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/saved-podcasts/1", nil)
+	bare := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/saved-podcasts/1", nil)
 	assertAPIError(t, serveSaved(server, bare), http.StatusForbidden, "cross_origin_rejected")
 	if repository.savePodcast.FeedURL != "" || repository.removedSaved != 0 {
 		t.Fatal("a rejected write reached the repository")
 	}
 
 	for _, client := range []string{"ios", "macos"} {
-		native := httptest.NewRequest(http.MethodPost, "http://castdock.test/api/saved-podcasts", strings.NewReader(body))
-		native.Header.Set("X-CastDock-Client", client)
+		native := httptest.NewRequest(http.MethodPost, "http://fossip.test/api/saved-podcasts", strings.NewReader(body))
+		native.Header.Set("X-Fossip-Client", client)
 		if response := serveSaved(server, native); response.Code != http.StatusCreated {
 			t.Fatalf("%s save status = %d body = %s", client, response.Code, response.Body.String())
 		}
-		remove := httptest.NewRequest(http.MethodDelete, "http://castdock.test/api/saved-podcasts/1", nil)
-		remove.Header.Set("X-CastDock-Client", client)
+		remove := httptest.NewRequest(http.MethodDelete, "http://fossip.test/api/saved-podcasts/1", nil)
+		remove.Header.Set("X-Fossip-Client", client)
 		if response := serveSaved(server, remove); response.Code != http.StatusNoContent {
 			t.Fatalf("%s remove status = %d", client, response.Code)
 		}
@@ -224,7 +224,7 @@ func TestAPISavedPodcastsKeepFeedURLsOutOfLogsAndEvents(t *testing.T) {
 func TestSavedPodcastLifecycleAgainstStore(t *testing.T) {
 	ctx := context.Background()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), logger)
+	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), logger)
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}

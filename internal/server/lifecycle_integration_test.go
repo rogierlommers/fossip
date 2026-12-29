@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
 )
 
 func TestInboxArchiveAndQueueWorkflow(t *testing.T) {
 	ctx := context.Background()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), logger)
+	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), logger)
 	if err != nil {
 		t.Fatalf("storage.Open() error = %v", err)
 	}
@@ -38,11 +38,11 @@ func TestInboxArchiveAndQueueWorkflow(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 
-	inbox := performRequest(server, http.MethodGet, "http://castdock.test/api/home", "", "")
+	inbox := performRequest(server, http.MethodGet, "http://fossip.test/api/home", "", "")
 	if inbox.Code != http.StatusOK || !strings.Contains(inbox.Body.String(), "New episode") || strings.Contains(inbox.Body.String(), "Old episode") {
 		t.Fatalf("unexpected inbox: status=%d body=%s", inbox.Code, inbox.Body.String())
 	}
-	archive := performRequest(server, http.MethodGet, "http://castdock.test/api/episodes/archive?q=Old", "", "")
+	archive := performRequest(server, http.MethodGet, "http://fossip.test/api/episodes/archive?q=Old", "", "")
 	if archive.Code != http.StatusOK || !strings.Contains(archive.Body.String(), "Old episode") {
 		t.Fatalf("unexpected archive: status=%d body=%s", archive.Code, archive.Body.String())
 	}
@@ -50,11 +50,11 @@ func TestInboxArchiveAndQueueWorkflow(t *testing.T) {
 	if err != nil || len(episodes) != 1 {
 		t.Fatalf("EpisodesByState() = %+v, %v", episodes, err)
 	}
-	queue := performRequest(server, http.MethodPost, "http://castdock.test/api/episodes/"+strconv.FormatInt(episodes[0].ID, 10)+"/queue", "", "http://castdock.test")
+	queue := performRequest(server, http.MethodPost, "http://fossip.test/api/episodes/"+strconv.FormatInt(episodes[0].ID, 10)+"/queue", "", "http://fossip.test")
 	if queue.Code != http.StatusNoContent {
 		t.Fatalf("queue status=%d body=%s", queue.Code, queue.Body.String())
 	}
-	upNext := performRequest(server, http.MethodGet, "http://castdock.test/api/home", "", "")
+	upNext := performRequest(server, http.MethodGet, "http://fossip.test/api/home", "", "")
 	if upNext.Code != http.StatusOK || !strings.Contains(upNext.Body.String(), "New episode") {
 		t.Fatalf("unexpected queue: status=%d body=%s", upNext.Code, upNext.Body.String())
 	}
@@ -63,7 +63,7 @@ func TestInboxArchiveAndQueueWorkflow(t *testing.T) {
 func TestQueuePlacementHandlerIsAtomicAndKeepsContiguousOrder(t *testing.T) {
 	ctx := context.Background()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), logger)
+	store, err := storage.Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), logger)
 	if err != nil {
 		t.Fatalf("storage.Open() error = %v", err)
 	}
@@ -92,13 +92,13 @@ func TestQueuePlacementHandlerIsAtomicAndKeepsContiguousOrder(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
-	top := performRequest(server, http.MethodPost, "http://castdock.test/api/episodes/"+strconv.FormatInt(byGUID["two"].ID, 10)+"/queue", `{"targetPosition":1}`, "http://castdock.test")
+	top := performRequest(server, http.MethodPost, "http://fossip.test/api/episodes/"+strconv.FormatInt(byGUID["two"].ID, 10)+"/queue", `{"targetPosition":1}`, "http://fossip.test")
 	if top.Code != http.StatusNoContent {
 		t.Fatalf("top placement status=%d body=%s", top.Code, top.Body.String())
 	}
 	assertServerQueue(t, store, []string{"two", "one"})
 
-	invalid := performRequest(server, http.MethodPost, "http://castdock.test/api/episodes/"+strconv.FormatInt(byGUID["three"].ID, 10)+"/queue", `{"targetPosition":4}`, "http://castdock.test")
+	invalid := performRequest(server, http.MethodPost, "http://fossip.test/api/episodes/"+strconv.FormatInt(byGUID["three"].ID, 10)+"/queue", `{"targetPosition":4}`, "http://fossip.test")
 	if invalid.Code != http.StatusBadRequest || !strings.Contains(invalid.Body.String(), `"code":"invalid_queue_placement"`) {
 		t.Fatalf("invalid placement status=%d body=%s", invalid.Code, invalid.Body.String())
 	}

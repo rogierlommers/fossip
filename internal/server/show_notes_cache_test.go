@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func TestShowNotesCacheSanitizesEachMarkupOnce(t *testing.T) {

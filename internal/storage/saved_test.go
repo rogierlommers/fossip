@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func openSavedTestStore(t *testing.T) *Store {
 	t.Helper()
-	store, err := Open(context.Background(), filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(context.Background(), filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -153,7 +153,7 @@ func TestSavedPodcastListIsBounded(t *testing.T) {
 // keeps its subscriptions.
 func TestSavedPodcastsMigrationUpgradesAnExistingDatabase(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	store, err := Open(ctx, path, discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)

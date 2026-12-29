@@ -231,7 +231,7 @@ describe("ListenPage", () => {
     const activeSummary = await screen.findByRole("button", { name: "Episode 4, show actions" });
     await user.click(activeSummary);
     await user.click(within(activeSummary.closest("article")!).getByRole("button", { name: "Play" }));
-    await waitFor(() => expect(screen.getByTestId("castdock-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl));
+    await waitFor(() => expect(screen.getByTestId("fossip-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl));
 
     const firstSummary = screen.getByRole("button", { name: "Episode 1, show actions" });
     await user.click(firstSummary);
@@ -253,7 +253,7 @@ describe("ListenPage", () => {
 
     playerRefresh.resolve(json(home));
     await waitFor(() => expect(markPlayed).toBeEnabled());
-    expect(screen.getByTestId("castdock-audio")).not.toHaveAttribute("src");
+    expect(screen.getByTestId("fossip-audio")).not.toHaveAttribute("src");
     expect(homeReads).toBe(3);
   });
 
@@ -272,12 +272,12 @@ describe("ListenPage", () => {
     await user.click(summary);
     const row = summary.closest("article")!;
     await user.click(within(row).getByRole("button", { name: "Play" }));
-    await waitFor(() => expect(screen.getByTestId("castdock-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl));
+    await waitFor(() => expect(screen.getByTestId("fossip-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl));
 
     await user.click(within(row).getByRole("button", { name: "Mark as played" }));
     await waitFor(() => expect(screen.getByText(/^Mark as played couldn’t be completed/)).toBeInTheDocument());
     expect(screen.queryByText("Mark as played completed.")).not.toBeInTheDocument();
-    expect(screen.getByTestId("castdock-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl);
+    expect(screen.getByTestId("fossip-audio")).toHaveAttribute("src", home.inbox[1].enclosureUrl);
   });
 
   it("refetches after mutation failure and announces it", async () => {
@@ -425,7 +425,7 @@ describe("ListenPage", () => {
 
     expect(playbackUpdates).toHaveLength(updatesAfterCompletion);
     expect(playbackUpdates.every((update) => update.completed === false)).toBe(true);
-    expect((screen.getByTestId("castdock-audio") as HTMLAudioElement).getAttribute("src")).toBeNull();
+    expect((screen.getByTestId("fossip-audio") as HTMLAudioElement).getAttribute("src")).toBeNull();
   });
 
   it("sends this device's clock when marking Inbox and Up Next episodes played", async () => {

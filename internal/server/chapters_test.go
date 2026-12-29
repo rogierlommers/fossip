@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
 )
 
 type recordingChapterRequester struct{ requested []int64 }
@@ -41,7 +41,7 @@ func TestAPIEpisodeChaptersReturnsStoredChapters(t *testing.T) {
 	server := newChapterTestServer(t, repository, requester)
 
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/7/chapters", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/7/chapters", nil))
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
@@ -74,7 +74,7 @@ func TestAPIEpisodeChaptersQueuesPendingLookup(t *testing.T) {
 	server := newChapterTestServer(t, repository, requester)
 
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/7/chapters", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/7/chapters", nil))
 
 	if response.Code != http.StatusOK || response.Body.String() != "{\"status\":\"pending\",\"chapters\":[]}\n" {
 		t.Fatalf("status=%d body=%q", response.Code, response.Body.String())
@@ -85,7 +85,7 @@ func TestAPIEpisodeChaptersQueuesPendingLookup(t *testing.T) {
 
 	repository.chaptersErr = storage.ErrNotFound
 	response = httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/episodes/8/chapters", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/episodes/8/chapters", nil))
 	if response.Code != http.StatusNotFound {
 		t.Fatalf("missing episode status = %d", response.Code)
 	}

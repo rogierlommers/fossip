@@ -33,17 +33,17 @@ device provisioning compatibility.
 
 The pending branch separates signing without creating a second app target:
 
-- The existing CastDock scheme uses Debug and Release with automatic signing and
+- The existing Fossip scheme uses Debug and Release with automatic signing and
   an explicitly empty `CODE_SIGN_ENTITLEMENTS` setting.
-- The CastDock CarPlay scheme uses CarPlay Debug and CarPlay Release with manual
-  signing and `CastDock/CarPlay.entitlements`. Its developer team and approved
+- The Fossip CarPlay scheme uses CarPlay Debug and CarPlay Release with manual
+  signing and `Fossip/CarPlay.entitlements`. Its developer team and approved
   profile must be configured locally for those configurations only.
 - Both variants retain the same code, bundle identifier, and server contracts.
   CarPlay approval is required only when selecting the opt-in signing variant.
 
-Configuration lives in `clients/apple/ios/CastDock.xcodeproj/project.pbxproj`; the opt-in
+Configuration lives in `clients/apple/ios/Fossip.xcodeproj/project.pbxproj`; the opt-in
 scheme is at
-`clients/apple/ios/CastDock.xcodeproj/xcshareddata/xcschemes/CastDock CarPlay.xcscheme`.
+`clients/apple/ios/Fossip.xcodeproj/xcshareddata/xcschemes/Fossip CarPlay.xcscheme`.
 `clients/apple/ios/scripts/check-signing.py` validates scheme action mappings and the
 resolved signing settings for all four device configurations without provisioning
 or installing an app.
@@ -59,4 +59,4 @@ alongside the ordinary configurations when changing build settings.
 The resolved signing checks passed, all four simulator build configurations
 compiled, and all 40 tests passed under the ordinary scheme. Physical-device
 signing and installation were not attempted; the user still needs to select their
-team and run the ordinary CastDock scheme on their iPhone.
+team and run the ordinary Fossip scheme on their iPhone.

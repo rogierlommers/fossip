@@ -152,7 +152,7 @@ const trafficRanges: { value: TrafficRange; label: string }[] = [
   { value: "30d", label: "30 days" },
 ];
 
-/** Message volume between CastDock, its clients and the internet, per range, with a chart and a per-request table. */
+/** Message volume between Fossip, its clients and the internet, per range, with a chart and a per-request table. */
 export function NetworkTrafficSection() {
   const [range, setRange] = useState<TrafficRange>("24h");
   const traffic = useQuery({

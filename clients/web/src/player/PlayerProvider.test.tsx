@@ -127,7 +127,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
 
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
 
     expect(await screen.findByText(episode.title)).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe("PlayerProvider", () => {
 
     expect(setActionHandler.mock.calls.map(([name]) => name)).toEqual(expect.arrayContaining(["play", "pause", "seekbackward", "seekforward"]));
     expect(mediaSession.metadata).not.toBeNull();
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     vi.mocked(audio.play).mockClear();
     vi.mocked(audio.pause).mockClear();
     Object.defineProperty(audio, "paused", { configurable: true, value: true });
@@ -185,7 +185,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
 
     await user.click(screen.getByRole("button", { name: "Toggle" }));
@@ -207,7 +207,7 @@ describe("PlayerProvider", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
     expect(await screen.findByText(episode.title)).toBeInTheDocument();
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     const savedPositions = () => fetchMock.mock.calls.slice(1)
       .map(([, options]) => (JSON.parse(String((options as RequestInit).body)) as { position: number }).position);
 
@@ -231,7 +231,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
 
     // A browser answers the resume seek with `seeked`; nobody moved the position, so nothing is sent.
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
@@ -277,7 +277,7 @@ describe("PlayerProvider", () => {
       renderPlayer();
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       await user.click(screen.getByRole("button", { name: "Load" }));
-      const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+      const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
       act(() => audio.dispatchEvent(new Event("loadedmetadata")));
       expect(audio.currentTime).toBe(35);
       await act(async () => vi.advanceTimersByTime(11_000));
@@ -371,7 +371,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     audio.currentTime = 70;
     act(() => audio.dispatchEvent(new Event("seeked")));
@@ -437,7 +437,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     await user.click(screen.getByRole("button", { name: "Toggle" }));
     const savesAfterPlay = fetchMock.mock.calls.length;
@@ -461,7 +461,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     audio.currentTime = 44;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
@@ -487,7 +487,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     audio.currentTime = 47;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
@@ -521,7 +521,7 @@ describe("PlayerProvider", () => {
     render(<QueryClientProvider client={queryClient}><MemoryRouter><PlayerProvider><Harness /><PlayerChrome /></PlayerProvider></MemoryRouter></QueryClientProvider>);
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
 
     await user.click(screen.getByRole("button", { name: "Load next" }));
@@ -553,7 +553,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
     vi.mocked(audio.play).mockClear();
 
@@ -600,7 +600,7 @@ describe("PlayerProvider", () => {
     await act(async () => Promise.resolve());
 
     expect(screen.getByLabelText("player error")).toBeEmptyDOMElement();
-    expect(screen.getByTestId("castdock-audio")).toHaveAttribute("src", newestEpisode.enclosureUrl);
+    expect(screen.getByTestId("fossip-audio")).toHaveAttribute("src", newestEpisode.enclosureUrl);
   });
 
   it("blocks a switch when final persistence fails, retains old media, and retries successfully", async () => {
@@ -615,7 +615,7 @@ describe("PlayerProvider", () => {
     render(<QueryClientProvider client={queryClient}><MemoryRouter><PlayerProvider><Harness /><PlayerChrome /></PlayerProvider></MemoryRouter></QueryClientProvider>);
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     audio.currentTime = 61;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
 
@@ -644,7 +644,7 @@ describe("PlayerProvider", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
     expect(await screen.findByText(episode.title)).toBeInTheDocument();
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
 
     await user.click(screen.getByRole("button", { name: "Load next" }));
@@ -668,7 +668,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     vi.mocked(audio.play).mockImplementationOnce(() => olderPlay);
 
     await user.click(screen.getByRole("button", { name: "Play next" }));
@@ -707,7 +707,7 @@ describe("PlayerProvider", () => {
 
     expect(await screen.findByLabelText("rate")).toHaveTextContent("2");
     expect(screen.getByLabelText("player error")).toHaveTextContent("Playback speed could not be saved");
-    expect((screen.getByTestId("castdock-audio") as HTMLAudioElement).playbackRate).toBe(2);
+    expect((screen.getByTestId("fossip-audio") as HTMLAudioElement).playbackRate).toBe(2);
   });
 
   it("ignores a delayed old-episode rate failure after switching episodes", async () => {
@@ -734,7 +734,7 @@ describe("PlayerProvider", () => {
 
     expect(screen.getByLabelText("rate")).toHaveTextContent("1.5");
     expect(screen.getByLabelText("player error")).toBeEmptyDOMElement();
-    expect((screen.getByTestId("castdock-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
+    expect((screen.getByTestId("fossip-audio") as HTMLAudioElement).playbackRate).toBe(1.5);
   });
 
   it.each(["success", "failure"] as const)("does not let delayed ordinary save %s alter a newer episode error", async (outcome) => {
@@ -781,7 +781,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
     vi.mocked(audio.pause).mockClear();
 
@@ -816,7 +816,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     await user.click(screen.getByRole("button", { name: "Toggle" }));
     await waitFor(() => expect(stamps("/playback").length).toBeGreaterThan(0));
@@ -871,7 +871,7 @@ describe("PlayerProvider", () => {
     expect(screen.getByRole("link", { name: "Open link for ATP gift memberships!" })).toHaveAttribute("href", "https://atp.fm/gift");
     expect(screen.queryByRole("link", { name: "Open link for Unsafe link" })).not.toBeInTheDocument();
 
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     await user.click(screen.getByRole("button", { name: "Play from 1:00: ATP gift memberships!" }));
     expect(audio.currentTime).toBe(60);
     expect(screen.getByText("Chapter 2 of 3")).toBeInTheDocument();
@@ -1020,7 +1020,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     audio.currentTime = 52;
     Object.defineProperty(audio, "paused", { configurable: true, value: false });
@@ -1060,7 +1060,7 @@ describe("PlayerProvider", () => {
       .mockResolvedValue(json({})));
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
 
@@ -1083,7 +1083,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
     await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path === "/api/episodes/7/playback")).toBe(true));
@@ -1111,7 +1111,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
     await user.click(screen.getByRole("button", { name: "Load next" }));
@@ -1132,7 +1132,7 @@ describe("PlayerProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
 
     act(() => audio.dispatchEvent(new Event("ended")));
@@ -1153,7 +1153,7 @@ describe("PlayerProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
 
     act(() => audio.dispatchEvent(new Event("ended")));
@@ -1168,7 +1168,7 @@ describe("PlayerProvider", () => {
       .mockResolvedValueOnce(json({ error: { code: "failed", message: "Nope" } }, 500)));
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
 
     act(() => audio.dispatchEvent(new Event("ended")));
@@ -1196,7 +1196,7 @@ describe("PlayerProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => {
       audio.dispatchEvent(new Event("ended"));
@@ -1228,7 +1228,7 @@ describe("PlayerProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
 
@@ -1256,7 +1256,7 @@ describe("PlayerProvider", () => {
     }));
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
 
@@ -1282,7 +1282,7 @@ describe("PlayerProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
     const view = renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
     await waitFor(() => expect(fetchMock.mock.calls.some(([path]) => path === "/api/home")).toBe(true));
@@ -1309,7 +1309,7 @@ describe("PlayerProvider", () => {
     }));
     renderPlayer();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
 
@@ -1340,7 +1340,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     act(() => audio.dispatchEvent(new Event("loadedmetadata")));
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
@@ -1376,7 +1376,7 @@ describe("PlayerProvider", () => {
     renderPlayer();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(screen.getByRole("button", { name: "Load" }));
-    const audio = screen.getByTestId("castdock-audio") as HTMLAudioElement;
+    const audio = screen.getByTestId("fossip-audio") as HTMLAudioElement;
     Object.defineProperty(audio, "ended", { configurable: true, value: true });
     act(() => audio.dispatchEvent(new Event("ended")));
     expect(await screen.findByLabelText("player error")).toHaveTextContent("Retrying");
@@ -1479,7 +1479,7 @@ describe("PlayerProvider", () => {
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole("button", { name: "Load" }));
     expect(await screen.findByLabelText("player error")).toHaveTextContent("playable audio URL");
 
-    const audio = screen.getByTestId("castdock-audio");
+    const audio = screen.getByTestId("fossip-audio");
     act(() => audio.dispatchEvent(new Event("error")));
     expect(screen.getByLabelText("player error")).toHaveTextContent("couldn’t play");
   });

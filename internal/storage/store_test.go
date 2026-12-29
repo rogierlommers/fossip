@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/playback"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/migrations"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/playback"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/migrations"
 )
 
 func discardLogger() *slog.Logger {
@@ -28,7 +28,7 @@ func discardLogger() *slog.Logger {
 
 func TestStoreFeedEpisodeAndPlayback(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -122,7 +122,7 @@ func TestStoreFeedEpisodeAndPlayback(t *testing.T) {
 
 func TestLaterRefreshArchivesBackCatalogueAdditions(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -191,7 +191,7 @@ func TestLaterRefreshArchivesBackCatalogueAdditions(t *testing.T) {
 // lock up front so busy_timeout applies.
 func TestConcurrentLaterRefreshesDoNotFailWithBusy(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -243,7 +243,7 @@ func TestConcurrentLaterRefreshesDoNotFailWithBusy(t *testing.T) {
 
 func TestLaterRefreshWithoutDatedEpisodesKeepsInbox(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -269,7 +269,7 @@ func TestLaterRefreshWithoutDatedEpisodesKeepsInbox(t *testing.T) {
 
 func TestEpisodeLifecycleAndQueueOrdering(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -411,7 +411,7 @@ func TestEpisodeLifecycleAndQueueOrdering(t *testing.T) {
 
 func TestQueueEpisodePlacesNewAndAlreadyQueuedEpisodesTransactionally(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -453,7 +453,7 @@ func TestQueueEpisodePlacesNewAndAlreadyQueuedEpisodesTransactionally(t *testing
 
 func TestSavePlaybackMovesPlayingQueuedEpisodeToTop(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -521,7 +521,7 @@ func TestSavePlaybackMovesPlayingQueuedEpisodeToTop(t *testing.T) {
 
 func TestQueueEpisodeRollsBackPlacementFailure(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -577,7 +577,7 @@ func assertQueuedGUIDs(t *testing.T, store *Store, want []string) {
 
 func TestMarkEpisodePlayedCompactsQueueWhenIDsDifferFromQueueOrder(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -611,7 +611,7 @@ func TestMarkEpisodePlayedCompactsQueueWhenIDsDifferFromQueueOrder(t *testing.T)
 }
 
 func TestOpenMigratesExistingDatabaseIdempotently(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	for range 2 {
 		store, err := Open(context.Background(), path, discardLogger())
 		if err != nil {
@@ -624,7 +624,7 @@ func TestOpenMigratesExistingDatabaseIdempotently(t *testing.T) {
 }
 
 func TestLifecycleMigrationArchivesExistingEpisodes(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	db, err := sql.Open("sqlite", "file:"+path)
 	if err != nil {
 		t.Fatalf("sql.Open() error = %v", err)
@@ -667,7 +667,7 @@ func TestLifecycleMigrationArchivesExistingEpisodes(t *testing.T) {
 }
 
 func TestOpenLogsMigrationProgress(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	var firstRun bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&firstRun, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	store, err := Open(context.Background(), path, logger)
@@ -702,7 +702,7 @@ func TestOpenLogsMigrationProgress(t *testing.T) {
 
 func TestPersistentSessionsSurviveStoreRestart(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	secret := "0123456789abcdef0123456789abcdef"
 
 	store, err := Open(ctx, path, discardLogger())
@@ -763,7 +763,7 @@ func TestPersistentSessionsSurviveStoreRestart(t *testing.T) {
 
 func TestSearchEpisodesMatchesShowNotesAndRanksTitlesFirst(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -802,7 +802,7 @@ func TestSearchEpisodesMatchesShowNotesAndRanksTitlesFirst(t *testing.T) {
 
 func TestDeleteFeedRemovesAllFeedDataAndCompactsQueue(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -880,7 +880,7 @@ func TestSavePlaybackCompletionAfterTrailingZeroTimestampAdvancesQueue(t *testin
 	} {
 		t.Run(previous.Format(time.RFC3339Nano), func(t *testing.T) {
 			ctx := context.Background()
-			store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+			store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 			if err != nil {
 				t.Fatalf("Open() error = %v", err)
 			}
@@ -934,7 +934,7 @@ func TestSavePlaybackCompletionAfterTrailingZeroTimestampAdvancesQueue(t *testin
 
 func TestFixedWidthTimestampMigrationNormalizesExistingRows(t *testing.T) {
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "castdock.db")
+	path := filepath.Join(t.TempDir(), "fossip.db")
 	store, err := Open(ctx, path, discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
@@ -1011,7 +1011,7 @@ func TestFixedWidthTimestampMigrationNormalizesExistingRows(t *testing.T) {
 
 func TestFutureDatedEpisodeDoesNotSendNewEpisodesToTheArchive(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -1065,7 +1065,7 @@ func TestFutureDatedEpisodeDoesNotSendNewEpisodesToTheArchive(t *testing.T) {
 
 func TestSavePlaybackForAMissingEpisodeReportsNotFound(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -1080,7 +1080,7 @@ func TestSavePlaybackForAMissingEpisodeReportsNotFound(t *testing.T) {
 
 func TestArchiveSearchMatchesWildcardCharactersLiterally(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -1139,7 +1139,7 @@ func playbackRow(t *testing.T, store *Store, episodeID int64) (position float64,
 func openStoreWithOneEpisode(t *testing.T) (*Store, int64) {
 	t.Helper()
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}

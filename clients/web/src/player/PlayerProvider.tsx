@@ -239,7 +239,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return response;
     } catch {
       if (selectionGeneration.current === generation && episodeRef.current?.id === activeEpisode.id) {
-        setError("Playback position could not be saved; CastDock will retry.");
+        setError("Playback position could not be saved; Fossip will retry.");
       }
       return {};
     }
@@ -778,7 +778,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (succeeded) {
       stop();
     } else if (reconciliationFailed) {
-      setError("Mark as played may have completed, but CastDock couldn’t confirm it. The player is paused to protect server progress; use Mark as played to retry.");
+      setError("Mark as played may have completed, but Fossip couldn’t confirm it. The player is paused to protect server progress; use Mark as played to retry.");
     } else {
       suppressSync.current = false;
       setError("Mark as played couldn’t be completed. Your player was kept available.");
@@ -801,7 +801,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <PlayerContext.Provider value={value}>
-      <audio data-testid="castdock-audio" preload="metadata" ref={audioRef} />
+      <audio data-testid="fossip-audio" preload="metadata" ref={audioRef} />
       {children}
     </PlayerContext.Provider>
   );

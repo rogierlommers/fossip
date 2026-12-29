@@ -12,7 +12,7 @@ export function SignInPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    document.title = "Sign In — CastDock";
+    document.title = "Sign In — Fossip";
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -41,7 +41,7 @@ export function SignInPage() {
     <main className="sign-in-page" id="main-content">
       <form className="sign-in-card" aria-label="Sign in" onSubmit={(event) => void handleSubmit(event)}>
         <div>
-          <p className="eyebrow">CastDock</p>
+          <p className="eyebrow">Fossip</p>
           <h1>Sign in</h1>
           <p className="secondary-text">Use the credentials configured for this server.</p>
         </div>

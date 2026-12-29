@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	apidocs "github.com/rlommers/castdock/api"
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/podcast"
+	apidocs "github.com/rogierlommers/fossip/api"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/podcast"
 	"gopkg.in/yaml.v3"
 )
 
@@ -90,7 +90,7 @@ func TestAPIHistoryReturnsLatestTwentySanitizedEpisodes(t *testing.T) {
 	}}}
 	server := newTestServer(t, repository)
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/history", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/history", nil))
 
 	if response.Code != http.StatusOK || repository.historyLimit != 20 {
 		t.Fatalf("status=%d requested limit=%d body=%s", response.Code, repository.historyLimit, response.Body.String())
@@ -121,16 +121,16 @@ func TestAPISystemReturnsExplicitAllowListedData(t *testing.T) {
 		CompletedCount: 120, InProgressCount: 3, DatabaseBytes: 2 << 20, LatestFeedScan: &latestScan,
 	}}
 	server := newSystemAPITestServer(t, repository, Options{SystemConfig: SystemConfiguration{
-		StartedAt: startedAt, ListenAddress: "0.0.0.0:8080", DatabasePath: "./data/castdock.db",
+		StartedAt: startedAt, ListenAddress: "0.0.0.0:8080", DatabasePath: "./data/fossip.db",
 		RefreshInterval: time.Hour, RefreshConcurrency: 4, HTTPTimeout: 20 * time.Second,
 		MaxFeedBytes: 32 << 20, MaxOPMLBytes: 5 << 20, MaxOPMLFeeds: 500,
 		AllowPrivateFeeds: true, LogLevel: "DEBUG", AccessLogEnabled: true,
 		AuthenticationEnabled: true, SessionTTL: 30 * 24 * time.Hour, DiscoveryProvider: "Podcast Index",
-		HostCheckEnabled: true, AllowedHosts: []string{"podcasts.example.com", "castdock.example.net"},
+		HostCheckEnabled: true, AllowedHosts: []string{"podcasts.example.com", "fossip.example.net"},
 	}})
 	server.networkEvents.record(networkEvent{OccurredAt: latestScan, Client: "ios", Description: "Home synchronized", Method: http.MethodGet, Path: "/api/home", Status: http.StatusOK})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system", nil))
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
@@ -148,7 +148,7 @@ func TestAPISystemReturnsExplicitAllowListedData(t *testing.T) {
 		t.Fatalf("top-level fields=%v", payload)
 	}
 	body := response.Body.String()
-	for _, expected := range []string{`"feedCount":12`, `"databaseBytes":2097152`, `"listenAddress":"0.0.0.0:8080"`, `"maxOPMLFeeds":500`, `"authenticationEnabled":true`, `"discoveryProvider":"Podcast Index"`, `"hostCheckEnabled":true`, `"allowedHosts":["podcasts.example.com","castdock.example.net"]`, `"description":"Home synchronized"`} {
+	for _, expected := range []string{`"feedCount":12`, `"databaseBytes":2097152`, `"listenAddress":"0.0.0.0:8080"`, `"maxOPMLFeeds":500`, `"authenticationEnabled":true`, `"discoveryProvider":"Podcast Index"`, `"hostCheckEnabled":true`, `"allowedHosts":["podcasts.example.com","fossip.example.net"]`, `"description":"Home synchronized"`} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("system response missing %s: %s", expected, body)
 		}
@@ -163,7 +163,7 @@ func TestAPISystemReturnsExplicitAllowListedData(t *testing.T) {
 func TestAPISystemReportsDiscoveryOff(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system", nil))
 	if !strings.Contains(response.Body.String(), `"discoveryProvider":"Off"`) {
 		t.Fatalf("system response = %s", response.Body.String())
 	}
@@ -172,7 +172,7 @@ func TestAPISystemReportsDiscoveryOff(t *testing.T) {
 func TestAPISystemListsNoAllowedHostsAsAnEmptyArray(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system", nil))
 	for _, expected := range []string{`"hostCheckEnabled":false`, `"allowedHosts":[]`} {
 		if !strings.Contains(response.Body.String(), expected) {
 			t.Errorf("system response missing %s: %s", expected, response.Body.String())
@@ -186,7 +186,7 @@ func TestAPISystemRoutesRequireAuthentication(t *testing.T) {
 	for _, path := range []string{"/api/history", "/api/system", "/api/system/network-events/stream", "/api/system/traffic"} {
 		t.Run(path, func(t *testing.T) {
 			response := httptest.NewRecorder()
-			server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil))
+			server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil))
 			assertAPIError(t, response, http.StatusUnauthorized, "authentication_required")
 			if got := response.Header().Get("Cache-Control"); got != "no-store" {
 				t.Fatalf("Cache-Control = %q, want no-store", got)
@@ -211,7 +211,7 @@ func TestStructuredAPIsReturnJSONWhenSessionValidationFails(t *testing.T) {
 		"/api/feeds",
 	} {
 		t.Run(path, func(t *testing.T) {
-			request := httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil)
+			request := httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil)
 			request.AddCookie(&http.Cookie{Name: sessionCookieName, Value: "opaque-session-token"})
 			response := httptest.NewRecorder()
 			server.Handler().ServeHTTP(response, request)
@@ -231,7 +231,7 @@ func TestAPINetworkEventStreamSendsSnapshotsAndStopsOnCancellation(t *testing.T)
 	server := newTestServer(t, &fakeRepository{})
 	server.networkEvents.record(networkEvent{OccurredAt: time.Date(2026, 11, 20, 19, 0, 0, 0, time.UTC), Client: "ios", Description: "Older", Method: http.MethodGet, Path: "/api/home", Status: http.StatusOK})
 	ctx, cancel := context.WithCancel(context.Background())
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/network-events/stream", nil).WithContext(ctx)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/network-events/stream", nil).WithContext(ctx)
 	response := newSynchronizedStreamRecorder()
 	done := make(chan struct{})
 	go func() {
@@ -296,7 +296,7 @@ func TestAPINetworkEventStreamEndsOnGracefulShutdown(t *testing.T) {
 	late := newSynchronizedStreamRecorder()
 	done := make(chan struct{})
 	go func() {
-		server.Handler().ServeHTTP(late, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/network-events/stream", nil))
+		server.Handler().ServeHTTP(late, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/network-events/stream", nil))
 		close(done)
 	}()
 	waitForStreamDone(t, done)
@@ -312,7 +312,7 @@ func TestAPINetworkEventStreamKeepsAuthenticationDisabledConnectionOpen(t *testi
 	response := newSynchronizedStreamRecorder()
 	done := make(chan struct{})
 	go func() {
-		server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/network-events/stream", nil).WithContext(ctx))
+		server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/network-events/stream", nil).WithContext(ctx))
 		close(done)
 	}()
 	waitForStreamFlush(t, response)
@@ -335,7 +335,7 @@ func TestAPINetworkEventStreamClosesWhenSessionRevoked(t *testing.T) {
 	t.Cleanup(func() { networkEventKeepaliveInterval = previous })
 	authentication := authn.New("listener", "password", time.Hour)
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{Authentication: authentication})
-	request, token := authenticatedAPIRequest(t, authentication, "http://castdock.test/api/system/network-events/stream")
+	request, token := authenticatedAPIRequest(t, authentication, "http://fossip.test/api/system/network-events/stream")
 	response := newSynchronizedStreamRecorder()
 	done := make(chan struct{})
 	go func() {
@@ -361,7 +361,7 @@ func TestAPINetworkEventStreamClosesWhenSessionExpires(t *testing.T) {
 	t.Cleanup(func() { networkEventKeepaliveInterval = previous })
 	authentication := authn.New("listener", "password", 20*time.Millisecond)
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{Authentication: authentication})
-	request, _ := authenticatedAPIRequest(t, authentication, "http://castdock.test/api/system/network-events/stream")
+	request, _ := authenticatedAPIRequest(t, authentication, "http://fossip.test/api/system/network-events/stream")
 	response := newSynchronizedStreamRecorder()
 	done := make(chan struct{})
 	go func() {
@@ -375,11 +375,11 @@ func TestAPINetworkEventStreamClosesWhenSessionExpires(t *testing.T) {
 func TestNetworkEventsDescribeSystemAPIsWithoutSensitiveRequestData(t *testing.T) {
 	repository := &fakeRepository{history: []podcast.Episode{{ID: 1, FeedPlaybackSpeed: 1}}}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/history?token=query-secret", strings.NewReader("body-secret"))
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/history?token=query-secret", strings.NewReader("body-secret"))
 	request.AddCookie(&http.Cookie{Name: "private", Value: "cookie-secret"})
 	request.Header.Set("Authorization", "Bearer header-secret")
 	server.Handler().ServeHTTP(httptest.NewRecorder(), request)
-	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system", nil))
+	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system", nil))
 
 	encoded, err := json.Marshal(server.networkEvents.recent())
 	if err != nil {
@@ -518,14 +518,14 @@ func authenticatedAPIRequest(t *testing.T, authentication *authn.Manager, target
 func TestAPISystemTrafficReportsClientRequestsByCategory(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
 	for range 2 {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/home", nil)
-		request.Header.Set("X-CastDock-Client", "ios")
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/home", nil)
+		request.Header.Set("X-Fossip-Client", "ios")
 		server.Handler().ServeHTTP(httptest.NewRecorder(), request)
 	}
-	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://castdock.test/index.html", nil))
+	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://fossip.test/index.html", nil))
 
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/traffic?range=7d", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/traffic?range=7d", nil))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
 	}
@@ -554,15 +554,15 @@ func TestAPISystemTrafficReportsClientRequestsByCategory(t *testing.T) {
 func TestAPISystemTrafficRejectsUnknownRange(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/traffic?range=1y", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/traffic?range=1y", nil))
 	assertAPIError(t, response, http.StatusBadRequest, "invalid_query")
 }
 
 func TestAPISystemReportsServerInternals(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
-	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://castdock.test/api/feeds/abc", nil))
+	server.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://fossip.test/api/feeds/abc", nil))
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system", nil))
 	var payload struct {
 		Server apiServerInternals `json:"server"`
 	}
@@ -630,13 +630,13 @@ func TestAPINetworkEventStreamOutlivesTheServerWriteTimeout(t *testing.T) {
 func TestAPISystemTrafficGroupsUnrecognizedClientNames(t *testing.T) {
 	server := newSystemAPITestServer(t, &fakeRepository{}, Options{})
 	for _, name := range []string{"scanner-1", "scanner-2", "IOS"} {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/home", nil)
-		request.Header.Set("X-CastDock-Client", name)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/home", nil)
+		request.Header.Set("X-Fossip-Client", name)
 		server.Handler().ServeHTTP(httptest.NewRecorder(), request)
 	}
 
 	response := httptest.NewRecorder()
-	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test/api/system/traffic?range=7d", nil))
+	server.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test/api/system/traffic?range=7d", nil))
 	var payload apiTrafficResponse
 	if err := json.Unmarshal(response.Body.Bytes(), &payload); err != nil {
 		t.Fatalf("decode traffic: %v", err)

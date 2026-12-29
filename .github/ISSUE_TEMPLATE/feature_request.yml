@@ -1,15 +1,15 @@
 name: Feature request
-description: Suggest an improvement for CastDock
+description: Suggest an improvement for Fossip
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: CastDock is deliberately single-user and self-hosted; see "Opinionated by design" in the README.
+      value: Fossip is deliberately single-user and self-hosted; see "Opinionated by design" in the README.
   - type: textarea
     id: problem
     attributes:
       label: What problem would this solve?
-      description: Describe how you listen today and where CastDock gets in the way.
+      description: Describe how you listen today and where Fossip gets in the way.
     validations:
       required: true
   - type: textarea

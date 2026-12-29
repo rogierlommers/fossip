@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func TestParseOPMLNestedAndDeduplicated(t *testing.T) {
@@ -40,7 +40,7 @@ func TestExportOPMLRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ExportOPML() error = %v", err)
 	}
-	if !strings.Contains(string(contents), `title="One &amp; Only"`) || !strings.Contains(string(contents), `<title>CastDock subscriptions</title>`) {
+	if !strings.Contains(string(contents), `title="One &amp; Only"`) || !strings.Contains(string(contents), `<title>Fossip subscriptions</title>`) {
 		t.Fatalf("ExportOPML() = %s", contents)
 	}
 	urls, err := ParseOPML(strings.NewReader(string(contents)))

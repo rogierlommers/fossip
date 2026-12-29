@@ -1,31 +1,31 @@
-# CastDock for macOS
+# Fossip for macOS
 
-Native SwiftUI Mac app for the CastDock self-hosted podcast server.
+Native SwiftUI Mac app for the Fossip self-hosted podcast server.
 
 ## Open in Xcode
 
-Open `CastDock.xcodeproj`, select the `CastDock` scheme and **My Mac**, then run. The project targets macOS 15 and has no third-party dependencies. From the repository root:
+Open `Fossip.xcodeproj`, select the `Fossip` scheme and **My Mac**, then run. The project targets macOS 15 and has no third-party dependencies. From the repository root:
 
 ```sh
-xcodebuild -project clients/apple/macos/CastDock.xcodeproj -scheme CastDock -destination 'platform=macOS' build
+xcodebuild -project clients/apple/macos/Fossip.xcodeproj -scheme Fossip -destination 'platform=macOS' build
 ```
 
-The app is built from the local Swift package [`clients/apple/CastDockKit`](../CastDockKit), which the iOS app uses too: the API client, models, player, media cache, and every screen. This folder holds only what is specific to the Mac:
+The app is built from the local Swift package [`clients/apple/FossipKit`](../FossipKit), which the iOS app uses too: the API client, models, player, media cache, and every screen. This folder holds only what is specific to the Mac:
 
-- `CastDockApp.swift` — the single main window, the Settings scene, and the menu commands
+- `FossipApp.swift` — the single main window, the Settings scene, and the menu commands
 - `RootSidebarView.swift` — the five areas as a sidebar
 - `PlaybackCommands.swift` — the Playback menu and its keyboard shortcuts
 - `SettingsView.swift` — the connected server and Disconnect
 
-Every file in `CastDock/` belongs to the app target automatically; a new Swift file needs no project change. Shared behavior belongs in CastDockKit, where its tests are:
+Every file in `Fossip/` belongs to the app target automatically; a new Swift file needs no project change. Shared behavior belongs in FossipKit, where its tests are:
 
 ```sh
-swift test --package-path clients/apple/CastDockKit
+swift test --package-path clients/apple/FossipKit
 ```
 
 ## Using the app
 
-The first launch asks for a server URL and optional CastDock credentials, exactly like the iOS app. Connection details are stored in the login keychain. HTTP servers are supported for private self-hosting, but HTTPS is strongly recommended.
+The first launch asks for a server URL and optional Fossip credentials, exactly like the iOS app. Connection details are stored in the login keychain. HTTP servers are supported for private self-hosting, but HTTPS is strongly recommended.
 
 The sidebar holds **Listen**, **Library**, **Play History**, **Discover**, and **System**. Discover's first row opens **Saved for later**, the server's list of shows bookmarked from the directory; it is the same list as on the iPhone and the web. Outside Listen, a mini player stays at the bottom of the window. Closing the window does not stop playback; reopen it from the **Window** menu.
 
@@ -41,7 +41,7 @@ While you type in a text field, Space and the ⇧⌘ arrow keys edit the text in
 
 The keyboard's media keys and the Now Playing control in Control Center also control playback. **Settings** (⌘,) shows the connected server and its last sync, and disconnects.
 
-The app sends `X-CastDock-Client: macos`, so the server's System page lists its requests and traffic separately from the iPhone and the web player.
+The app sends `X-Fossip-Client: macos`, so the server's System page lists its requests and traffic separately from the iPhone and the web player.
 
 ## Signing and sandbox
 

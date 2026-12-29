@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/playback"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/migrations"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/playback"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/migrations"
 	_ "modernc.org/sqlite"
 )
 
@@ -36,6 +36,9 @@ type Store struct {
 func Open(ctx context.Context, path string, logger *slog.Logger) (*Store, error) {
 	if logger == nil {
 		logger = slog.Default()
+	}
+	if err := rejectLegacyDatabase(path); err != nil {
+		return nil, err
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return nil, fmt.Errorf("create database directory: %w", err)

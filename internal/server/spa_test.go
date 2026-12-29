@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	webassets "github.com/rlommers/castdock/web"
+	webassets "github.com/rogierlommers/fossip/web"
 )
 
 func TestSPAHandlerServesShellRoutesAndAssetsWithCachePolicy(t *testing.T) {
@@ -19,7 +19,7 @@ func TestSPAHandlerServesShellRoutesAndAssetsWithCachePolicy(t *testing.T) {
 
 	for _, path := range []string{"/", "/index.html", "/listen", "/library/subscriptions/7", "/history", "/new-client-route"} {
 		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil))
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil))
 		if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `<div id="root"></div>`) {
 			t.Errorf("GET %s: status=%d body=%s", path, response.Code, response.Body.String())
 		}
@@ -34,7 +34,7 @@ func TestSPAHandlerServesShellRoutesAndAssetsWithCachePolicy(t *testing.T) {
 	}
 	assetPath := "/" + strings.TrimPrefix(assets[0], "dist/")
 	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test"+assetPath, nil))
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test"+assetPath, nil))
 	if response.Code != http.StatusOK || response.Body.Len() == 0 {
 		t.Fatalf("GET %s: status=%d body=%s", assetPath, response.Code, response.Body.String())
 	}
@@ -58,7 +58,7 @@ func TestSPAHandlerDoesNotFallbackForAssetsOrReservedServicePaths(t *testing.T) 
 		"/healthz/not-a-route",
 	} {
 		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://castdock.test"+path, nil))
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "http://fossip.test"+path, nil))
 		if response.Code != http.StatusNotFound || strings.Contains(response.Body.String(), `<div id="root"></div>`) {
 			t.Errorf("GET %s: status=%d body=%s", path, response.Code, response.Body.String())
 		}
@@ -79,8 +79,8 @@ func TestRemovedPresentationWritesAreNotRouted(t *testing.T) {
 		"/library/import", "/episodes/1/archive", "/episodes/1/queue", "/episodes/1/played",
 		"/queue/reorder",
 	} {
-		request := httptest.NewRequest(http.MethodPost, "http://castdock.test"+path, nil)
-		request.Header.Set("Origin", "http://castdock.test")
+		request := httptest.NewRequest(http.MethodPost, "http://fossip.test"+path, nil)
+		request.Header.Set("Origin", "http://fossip.test")
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
 		if response.Code != http.StatusMethodNotAllowed {

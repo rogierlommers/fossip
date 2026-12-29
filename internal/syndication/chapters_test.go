@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/mmcdole/gofeed"
-	"github.com/rlommers/castdock/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func TestMapFeedExtractsChapterMetadata(t *testing.T) {

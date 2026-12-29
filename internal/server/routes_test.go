@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	apidocs "github.com/rlommers/castdock/api"
+	apidocs "github.com/rogierlommers/fossip/api"
 	"gopkg.in/yaml.v3"
 )
 

@@ -16,15 +16,15 @@ import (
 	"sync"
 	"time"
 
-	apidocs "github.com/rlommers/castdock/api"
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/discovery"
-	"github.com/rlommers/castdock/internal/playback"
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/storage"
-	"github.com/rlommers/castdock/internal/syndication"
-	"github.com/rlommers/castdock/internal/traffic"
-	webassets "github.com/rlommers/castdock/web"
+	apidocs "github.com/rogierlommers/fossip/api"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/discovery"
+	"github.com/rogierlommers/fossip/internal/playback"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/storage"
+	"github.com/rogierlommers/fossip/internal/syndication"
+	"github.com/rogierlommers/fossip/internal/traffic"
+	webassets "github.com/rogierlommers/fossip/web"
 )
 
 type Repository interface {
@@ -203,7 +203,7 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 		response.Header().Set("X-Content-Type-Options", "nosniff")
 		response.Header().Set("X-Frame-Options", "DENY")
 		// Whether a response is gzipped depends on this request header, which
-		// a cache between the client and CastDock has to know.
+		// a cache between the client and Fossip has to know.
 		response.Header().Add("Vary", "Accept-Encoding")
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			response.Header().Set("Cache-Control", "no-store")
@@ -304,7 +304,7 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 	})
 }
 
-const sessionCookieName = "castdock_session"
+const sessionCookieName = "fossip_session"
 
 func protectedPath(path string) bool {
 	if path == "/api/session" || path == "/healthz" {
@@ -451,7 +451,7 @@ func sameOrigin(r *http.Request) bool {
 }
 
 func safeWriteRequest(r *http.Request) bool {
-	if strings.HasPrefix(r.URL.Path, "/api/") && r.Header.Get("Origin") == "" && strings.TrimSpace(r.Header.Get("X-CastDock-Client")) != "" {
+	if strings.HasPrefix(r.URL.Path, "/api/") && r.Header.Get("Origin") == "" && clientHeader(r) != "" {
 		return true
 	}
 	return sameOrigin(r)
@@ -685,7 +685,7 @@ func (s *Server) apiUpdateFeedPlaybackOptions(w http.ResponseWriter, r *http.Req
 		s.internalError(w, r, err)
 		return
 	}
-	s.logger.Debug("feed playback options updated", "feed_id", id, "playback_speed", request.PlaybackSpeed, "client", r.Header.Get("X-CastDock-Client"))
+	s.logger.Debug("feed playback options updated", "feed_id", id, "playback_speed", request.PlaybackSpeed, "client", clientHeader(r))
 	w.WriteHeader(http.StatusNoContent)
 }
 

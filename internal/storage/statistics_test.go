@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rlommers/castdock/internal/podcast"
-	"github.com/rlommers/castdock/internal/traffic"
+	"github.com/rogierlommers/fossip/internal/podcast"
+	"github.com/rogierlommers/fossip/internal/traffic"
 )
 
 func TestLibraryStatisticsReportsListeningTriviaChaptersAndFormats(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -86,7 +86,7 @@ func TestLibraryStatisticsReportsListeningTriviaChaptersAndFormats(t *testing.T)
 
 func TestLibraryStatisticsOnEmptyLibrary(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}
@@ -102,7 +102,7 @@ func TestLibraryStatisticsOnEmptyLibrary(t *testing.T) {
 
 func TestTrafficBucketsAccumulateAndPrune(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "castdock.db"), discardLogger())
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
 	if err != nil {
 		t.Fatalf("Open() error = %v", err)
 	}

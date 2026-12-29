@@ -1,3 +1,3 @@
-module github.com/rlommers/castdock/clients/web
+module github.com/rogierlommers/fossip/clients/web
 
 go 1.27

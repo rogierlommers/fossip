@@ -205,7 +205,7 @@ export interface paths {
         };
         /**
          * Get network traffic volume over time
-         * @description Totals of client requests to the API (by network event description and client) and of CastDock's own requests to the internet (feed refreshes, podcast previews, chapters and ID3 reads, directory lookups). Samples are kept in hourly buckets for 31 days; the series is zero-filled and aligned to UTC boundaries of its bucket size. Byte counts are message bodies: `bytesIn` entered CastDock and `bytesOut` left it. A compressed response to a client counts at its compressed size. No URLs, hosts or search terms are recorded.
+         * @description Totals of client requests to the API (by network event description and client) and of Fossip's own requests to the internet (feed refreshes, podcast previews, chapters and ID3 reads, directory lookups). Samples are kept in hourly buckets for 31 days; the series is zero-filled and aligned to UTC boundaries of its bucket size. Byte counts are message bodies: `bytesIn` entered Fossip and `bytesOut` left it. A compressed response to a client counts at its compressed size. No URLs, hosts or search terms are recorded.
          */
         get: operations["getSystemTraffic"];
         put?: never;
@@ -822,7 +822,7 @@ export interface components {
                 clientBytes: number;
                 /**
                  * Format: int64
-                 * @description Body bytes of CastDock's own internet requests and responses
+                 * @description Body bytes of Fossip's own internet requests and responses
                  */
                 upstreamBytes: number;
             }[];
@@ -832,7 +832,7 @@ export interface components {
                 direction: "client" | "upstream";
                 category: string;
             })[];
-            /** @description Client totals per X-CastDock-Client name, largest volume first */
+            /** @description Client totals per X-Fossip-Client name, largest volume first */
             clients: (components["schemas"]["TrafficTotals"] & {
                 client: string;
             })[];
@@ -847,12 +847,12 @@ export interface components {
             errors: number;
             /**
              * Format: int64
-             * @description Body bytes that entered CastDock
+             * @description Body bytes that entered Fossip
              */
             bytesIn: number;
             /**
              * Format: int64
-             * @description Body bytes that left CastDock
+             * @description Body bytes that left Fossip
              */
             bytesOut: number;
             /**
@@ -884,7 +884,7 @@ export interface components {
             discoveryProvider: string;
             /** @description Whether requests are refused when their Host header is not an IP address */
             hostCheckEnabled: boolean;
-            /** @description Host names from CASTDOCK_ALLOWED_HOSTS; a single * turns the Host check off */
+            /** @description Host names from FOSSIP_ALLOWED_HOSTS; a single * turns the Host check off */
             allowedHosts: string[];
         };
         DiscoveryInfo: {
@@ -1430,7 +1430,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1479,7 +1479,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric id of a saved podcast */
@@ -1643,7 +1643,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1695,7 +1695,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1770,7 +1770,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1822,7 +1822,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1888,7 +1888,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric feed ID */
@@ -1930,7 +1930,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric feed ID */
@@ -2125,7 +2125,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric episode ID */
@@ -2171,7 +2171,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric episode ID */
@@ -2202,7 +2202,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric episode ID */
@@ -2299,7 +2299,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path: {
                 /** @description Numeric feed ID */
@@ -2437,7 +2437,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Native clients set this header on writes that do not carry browser Origin metadata. */
-                "X-CastDock-Client"?: components["parameters"]["ClientHeader"];
+                "X-Fossip-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;

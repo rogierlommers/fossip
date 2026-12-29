@@ -27,7 +27,7 @@ const system = (networkEvents: NetworkEvent[] = []): System => ({
   statistics: { feedCount: 3, episodeCount: 40, inboxCount: 4, queuedCount: 5, archivedCount: 31, completedCount: 20, inProgressCount: 2, databaseBytes: 1536, latestFeedScan: "2026-11-20T11:30:00Z", ...detailedStatistics() },
   server: serverInternals(),
   networkEvents,
-  configuration: { listenAddress: ":8080", databasePath: "/data/castdock.db", refreshInterval: "1h", refreshConcurrency: 3, httpTimeout: "15s", maxFeedBytes: 1048576, maxOPMLBytes: 2048, maxOPMLFeeds: 500, allowPrivateFeeds: false, logLevel: "info", accessLogEnabled: true, authenticationEnabled: true, sessionTTL: "24h", discoveryProvider: "Apple", hostCheckEnabled: false, allowedHosts: [] },
+  configuration: { listenAddress: ":8080", databasePath: "/data/fossip.db", refreshInterval: "1h", refreshConcurrency: 3, httpTimeout: "15s", maxFeedBytes: 1048576, maxOPMLBytes: 2048, maxOPMLFeeds: 500, allowPrivateFeeds: false, logLevel: "info", accessLogEnabled: true, authenticationEnabled: true, sessionTTL: "24h", discoveryProvider: "Apple", hostCheckEnabled: false, allowedHosts: [] },
 });
 
 class FakeEventSource {
@@ -83,12 +83,12 @@ describe("SystemPage", () => {
   it("lists the allowed hosts and whether the Host check is on", async () => {
     const response = system();
     response.configuration.hostCheckEnabled = true;
-    response.configuration.allowedHosts = ["podcasts.example.com", "castdock.example.net"];
+    response.configuration.allowedHosts = ["podcasts.example.com", "fossip.example.net"];
     vi.stubGlobal("fetch", vi.fn(withTraffic(vi.fn().mockResolvedValue(json(response)))));
     renderSystem("/system");
     const configuration = await screen.findByRole("region", { name: "Effective configuration" });
     expect(within(configuration).getByText("Host check enabled").nextElementSibling).toHaveTextContent("Yes");
-    expect(within(configuration).getByText("Allowed hosts").nextElementSibling).toHaveTextContent("podcasts.example.com, castdock.example.net");
+    expect(within(configuration).getByText("Allowed hosts").nextElementSibling).toHaveTextContent("podcasts.example.com, fossip.example.net");
   });
 
   it("splits the page into General, Network events and Network traffic tabs and streams events only on its own tab", async () => {

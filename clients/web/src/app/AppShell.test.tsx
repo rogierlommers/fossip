@@ -78,12 +78,12 @@ describe("adaptive application shell", () => {
 
     await user.click(within(sidebar).getByRole("link", { name: "Library" }));
     const libraryHeading = screen.getByRole("heading", { level: 1, name: "Library" });
-    expect(document.title).toBe("Library — CastDock");
+    expect(document.title).toBe("Library — Fossip");
     expect(libraryHeading).toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: "Test browser Back" }));
     const listenHeading = screen.getByRole("heading", { level: 1, name: "Listen" });
-    expect(document.title).toBe("Listen — CastDock");
+    expect(document.title).toBe("Listen — Fossip");
     expect(listenHeading).toHaveFocus();
   });
 
@@ -109,7 +109,7 @@ describe("adaptive application shell", () => {
     expect(screen.getByRole("link", { name: "Return to Listen" })).toHaveAttribute("href", "/");
     // The shell sets the title in an effect, which React may run a task after the
     // heading is in the document: unlike a click, this first render is not flushed.
-    await waitFor(() => expect(document.title).toBe("Page not found — CastDock"));
+    await waitFor(() => expect(document.title).toBe("Page not found — Fossip"));
   });
 
   it("keeps refresh status across routes without a loaded episode and removes it on sign-out", async () => {

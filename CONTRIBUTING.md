@@ -1,6 +1,6 @@
-# Contributing to CastDock
+# Contributing to Fossip
 
-Thanks for your interest. CastDock is a small, [opinionated](README.md#opinionated-by-design) project for single-user self-hosting, so please open an issue to discuss larger features before you start on a pull request.
+Thanks for your interest. Fossip is a small, [opinionated](README.md#opinionated-by-design) project for single-user self-hosting, so please open an issue to discuss larger features before you start on a pull request.
 
 ## Getting started
 
@@ -30,7 +30,7 @@ go test ./...
 go test -race ./...
 ```
 
-For iOS or macOS changes, also build and test with the `xcodebuild` and `swift test` commands in [AGENTS.md](AGENTS.md#commands). Both apps share the Swift package in `clients/apple/CastDockKit`, so a change there needs its tests run and both apps built.
+For iOS or macOS changes, also build and test with the `xcodebuild` and `swift test` commands in [AGENTS.md](AGENTS.md#commands). Both apps share the Swift package in `clients/apple/FossipKit`, so a change there needs its tests run and both apps built.
 
 ## Project rules
 

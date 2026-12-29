@@ -8,7 +8,7 @@ const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const schemaPath = resolve(process.cwd(), process.argv[2] ?? "../../api/openapi.yaml");
 const generatedPath = resolve(webRoot, "src/api/generated.ts");
 const cliPath = resolve(webRoot, "node_modules/openapi-typescript/bin/cli.js");
-const temporaryDirectory = await mkdtemp(resolve(tmpdir(), "castdock-openapi-"));
+const temporaryDirectory = await mkdtemp(resolve(tmpdir(), "fossip-openapi-"));
 const temporaryOutput = resolve(temporaryDirectory, "generated.ts");
 
 try {

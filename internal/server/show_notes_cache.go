@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"sync"
 
-	contenthtml "github.com/rlommers/castdock/internal/content"
+	contenthtml "github.com/rogierlommers/fossip/internal/content"
 )
 
 // showNotesCacheBytes bounds the sanitized show notes kept in memory.

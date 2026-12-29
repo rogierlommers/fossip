@@ -29,10 +29,10 @@ export function feedErrorHint(error: string): string {
   if (status === "401" || status === "403") return `The publisher's server refused access to this feed (HTTP ${status}).`;
   if (status?.startsWith("5")) return `The publisher's server had a problem (HTTP ${status}). This is often temporary.`;
   if (status) return `The publisher's server answered with an unexpected response (HTTP ${status}).`;
-  if (message.includes("exceeds configured size limit") || message.includes("exceeds configured limit")) return "The feed is larger than this server allows. Raise CASTDOCK_MAX_FEED_BYTES to accept it.";
+  if (message.includes("exceeds configured size limit") || message.includes("exceeds configured limit")) return "The feed is larger than this server allows. Raise FOSSIP_MAX_FEED_BYTES to accept it.";
   if (message.includes("redirects")) return "The feed address redirected too many times.";
   if (message.includes("no such host")) return "The feed's host name couldn't be found. Check the address for typos.";
   if (message.includes("timeout") || message.includes("timed out") || message.includes("deadline exceeded")) return "The publisher's server didn't respond in time. This is often temporary.";
   if (message.includes("parse feed")) return "The feed couldn't be read. It may be malformed or not a podcast feed.";
-  return "CastDock will try again on the next scheduled refresh, or you can refresh now.";
+  return "Fossip will try again on the next scheduled refresh, or you can refresh now.";
 }

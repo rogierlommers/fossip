@@ -6,7 +6,7 @@ import { Button } from "../../components/Control";
 import { errorMessage, MutationStatus, refreshLibraryQueries } from "./library";
 import { importQueryKey, type OPMLImport, type OPMLImportStatus, useOPMLImport } from "./opmlImport";
 
-const dismissedImportStorageKey = "castdock.dismissedImportId";
+const dismissedImportStorageKey = "fossip.dismissedImportId";
 
 function readDismissedImport() {
   try { return window.localStorage.getItem(dismissedImportStorageKey) ?? ""; } catch { return ""; }
@@ -79,7 +79,7 @@ function ImportProgress({ job, onDismiss }: { job: OPMLImport; onDismiss: () => 
       <div className="import-progress" role="status">
         <p><strong>Importing subscriptions</strong> <span className="secondary-text">{job.processed} of {job.total} feeds processed</span></p>
         <progress aria-label="OPML import progress" max={Math.max(job.total, 1)} value={job.processed} />
-        <p className="secondary-text">You can keep using CastDock. New podcasts appear under Subscriptions as they’re fetched.</p>
+        <p className="secondary-text">You can keep using Fossip. New podcasts appear under Subscriptions as they’re fetched.</p>
       </div>
     );
   }

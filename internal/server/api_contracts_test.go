@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	authn "github.com/rlommers/castdock/internal/auth"
-	"github.com/rlommers/castdock/internal/podcast"
+	authn "github.com/rogierlommers/fossip/internal/auth"
+	"github.com/rogierlommers/fossip/internal/podcast"
 )
 
 func TestAPISessionStatusWhenAuthenticationDisabled(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/session", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/session", nil)
 	response := httptest.NewRecorder()
 
 	server.Handler().ServeHTTP(response, request)
@@ -42,7 +42,7 @@ func TestAPISessionStatusWhenAuthenticationEnabled(t *testing.T) {
 	}
 
 	t.Run("missing cookie", func(t *testing.T) {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/session", nil)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/session", nil)
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
 		if response.Code != http.StatusOK {
@@ -52,7 +52,7 @@ func TestAPISessionStatusWhenAuthenticationEnabled(t *testing.T) {
 	})
 
 	t.Run("invalid cookie", func(t *testing.T) {
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/session", nil)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/session", nil)
 		request.AddCookie(&http.Cookie{Name: sessionCookieName, Value: "not-a-session"})
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
@@ -67,7 +67,7 @@ func TestAPISessionStatusWhenAuthenticationEnabled(t *testing.T) {
 		if createErr != nil {
 			t.Fatalf("CreateSession() error = %v", createErr)
 		}
-		request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/session", nil)
+		request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/session", nil)
 		request.AddCookie(&http.Cookie{Name: sessionCookieName, Value: token})
 		response := httptest.NewRecorder()
 		server.Handler().ServeHTTP(response, request)
@@ -110,7 +110,7 @@ func TestAPIHomeIncludesSanitizedCurrentPlayingEpisode(t *testing.T) {
 		EnclosureURL:    "https://example.com/current.mp3", FeedPlaybackSpeed: 1.25,
 	}}
 	server := newTestServer(t, repository)
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/home", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/home", nil)
 	response := httptest.NewRecorder()
 
 	server.Handler().ServeHTTP(response, request)
@@ -139,7 +139,7 @@ func TestAPIHomeIncludesSanitizedCurrentPlayingEpisode(t *testing.T) {
 
 func TestAPIHomeOmitsCurrentPlayingWhenNoneExists(t *testing.T) {
 	server := newTestServer(t, &fakeRepository{})
-	request := httptest.NewRequest(http.MethodGet, "http://castdock.test/api/home", nil)
+	request := httptest.NewRequest(http.MethodGet, "http://fossip.test/api/home", nil)
 	response := httptest.NewRecorder()
 
 	server.Handler().ServeHTTP(response, request)

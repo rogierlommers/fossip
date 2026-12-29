@@ -26,7 +26,7 @@ exploitability. This advisory describes a nested-form parsing discrepancy with
 `SAFE_FOR_TEMPLATES: true`, followed by a template engine compiling the reparsed
 markup. Its published patched version is 3.5.0.
 
-CastDock's `clients/web/src/components/ShowNotes.tsx` does not enable that option,
+Fossip's `clients/web/src/components/ShowNotes.tsx` does not enable that option,
 forbids forms, and renders sanitized HTML through React rather than compiling it
 as a template. It does reparse the sanitized HTML to normalize links, so the
 mere presence of a second parse is not sufficient to establish this advisory's
@@ -35,7 +35,7 @@ not a blanket claim that publisher markup is safe.
 
 ## Why This Matters
 
-Patch the dependency without claiming a confirmed CastDock XSS incident or
+Patch the dependency without claiming a confirmed Fossip XSS incident or
 changing sanitization policy to match the advisory's example. Keep the existing
 sanitizer restrictions and hostile-markup tests; upgrading is not a reason to
 weaken them. The scoped fix changed only DOMPurify's dependency resolution,

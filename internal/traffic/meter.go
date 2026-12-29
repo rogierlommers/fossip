@@ -1,5 +1,5 @@
-// Package traffic measures network volume: requests CastDock's clients send
-// to the API and requests CastDock itself sends to the internet (feeds,
+// Package traffic measures network volume: requests Fossip's clients send
+// to the API and requests Fossip itself sends to the internet (feeds,
 // previews, chapters, directory lookups). Samples are aggregated in memory
 // into hourly buckets and flushed to a Store periodically, so no request pays
 // for a database write.
@@ -21,9 +21,9 @@ import (
 type Direction string
 
 const (
-	// Client is a request from a CastDock client (web, iOS, CLI) to the API.
+	// Client is a request from a Fossip client (web, iOS, CLI) to the API.
 	Client Direction = "client"
-	// Upstream is a request CastDock sends to the internet.
+	// Upstream is a request Fossip sends to the internet.
 	Upstream Direction = "upstream"
 )
 
@@ -34,7 +34,7 @@ const Retention = 31 * 24 * time.Hour
 const FlushInterval = time.Minute
 
 // Sample is one completed request. BytesIn counts body bytes that entered
-// CastDock and BytesOut body bytes that left it, whatever the direction.
+// Fossip and BytesOut body bytes that left it, whatever the direction.
 type Sample struct {
 	Direction Direction
 	Category  string
