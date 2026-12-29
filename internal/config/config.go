@@ -67,9 +67,6 @@ func Load() (Config, error) {
 	}
 
 	var errs []error
-	if err := rejectLegacySettings(); err != nil {
-		errs = append(errs, err)
-	}
 	if cfg.ListenAddr == "" {
 		errs = append(errs, errors.New("FOSSIP_LISTEN_ADDR must not be empty"))
 	}
