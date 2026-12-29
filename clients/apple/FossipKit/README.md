@@ -3,7 +3,7 @@
 The Swift package the Fossip iOS and macOS apps are built from. It contains everything the two apps have in common:
 
 - `APIClient`, `Models` — the HTTP API contract from [`api/openapi.yaml`](../../../api/openapi.yaml)
-- `AppModel`, `PlayerController`, `EpisodeMediaCache`, `KeychainStore` — app state, playback, offline media, and the saved connection
+- `AppModel`, `PlayerController`, `EpisodeMediaCache`, `OfflineLibrary`, `KeychainStore` — app state, playback, offline media, the last lists and unsent progress, and the saved connection
 - the screens: Listen, Library, Play History, Discover, System, and the views they share
 - `Platform.swift` — the one place where UIKit and AppKit differ
 
@@ -14,7 +14,7 @@ The apps themselves, in [`clients/apple/ios`](../ios) and [`clients/apple/macos`
 - The package must compile for iOS 17 and macOS 14. Build for both before finishing a change.
 - Keep `#if os(...)` out of the views. Add a helper to `Platform.swift` and call that instead.
 - Only what the app targets use is `public`. Tests use `@testable import FossipKit`.
-- Tests must not touch the real Keychain or media cache: create models with `AppModel.isolated(...)` from `Tests/FossipKitTests/TestSupport.swift`. On a Mac, the real Keychain is the developer's own.
+- Tests must not touch the real Keychain, media cache or offline library: create models with `AppModel.isolated(...)` from `Tests/FossipKitTests/TestSupport.swift`. On a Mac, the real Keychain is the developer's own.
 
 ## Tests
 

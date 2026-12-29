@@ -523,10 +523,14 @@ func (s *Store) MarkFeedError(ctx context.Context, feedID int64, feedErr error) 
 	return nil
 }
 
+// MarkFeedNotModified records a successful check that found nothing new. A 304
+// may leave out a validator that has not changed, so an empty one keeps the
+// stored value; clearing it would make the next refresh download the feed again.
 func (s *Store) MarkFeedNotModified(ctx context.Context, feedID int64, etag, lastModified string) error {
 	now := formatTime(time.Now())
 	_, err := s.db.ExecContext(ctx, `
-		UPDATE feeds SET etag = ?, last_modified = ?, last_checked = ?, last_success = ?,
+		UPDATE feeds SET etag = COALESCE(NULLIF(?, ''), etag),
+		last_modified = COALESCE(NULLIF(?, ''), last_modified), last_checked = ?, last_success = ?,
 		last_error = '', updated_at = ? WHERE id = ?`,
 		etag, lastModified, now, now, now, feedID)
 	if err != nil {
@@ -961,6 +965,12 @@ func (s *Store) SavePlayback(ctx context.Context, state playback.State) (bool, e
 	}
 	advancedQueue := false
 	if state.Playing && !state.Completed {
+		// One listener plays one episode at a time. A client that died while
+		// playing never said it stopped, and its episode would otherwise be
+		// reported as current again as soon as this one is paused.
+		if _, err := tx.ExecContext(ctx, "UPDATE playback SET playing = 0 WHERE playing = 1 AND episode_id <> ?", state.EpisodeID); err != nil {
+			return false, fmt.Errorf("clear other playing episodes: %w", err)
+		}
 		// The episode being played is first in Up Next, so completing it
 		// advances to the episode that was at the top before playback started.
 		var queuePosition sql.NullInt64

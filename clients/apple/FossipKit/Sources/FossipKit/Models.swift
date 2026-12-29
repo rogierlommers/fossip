@@ -27,7 +27,7 @@ public struct ServerConfiguration: Codable, Equatable, Sendable {
     }
 }
 
-struct HomeResponse: Decodable {
+struct HomeResponse: Codable, Equatable, Sendable {
     let inbox: [Episode]
     let upNext: [Episode]
 }
@@ -72,7 +72,7 @@ struct FeedDetail: Decodable {
     let hasNext: Bool
 }
 
-public struct Episode: Decodable, Identifiable, Equatable, Sendable {
+public struct Episode: Codable, Identifiable, Equatable, Sendable {
     public let id: Int64
     let feedId: Int64
     public let podcastTitle: String
@@ -114,6 +114,19 @@ public struct Episode: Decodable, Identifiable, Equatable, Sendable {
             position: positionSeconds,
             playbackRate: playbackSpeed,
             completed: completed
+        )
+    }
+}
+
+extension Episode {
+    /// This episode with progress the server has not accepted yet.
+    func applying(_ progress: OfflineProgress) -> Episode {
+        Episode(
+            id: id, feedId: feedId, podcastTitle: podcastTitle, title: title, description: description,
+            descriptionHtml: descriptionHtml, publishedAt: publishedAt, durationSeconds: durationSeconds,
+            enclosureUrl: enclosureUrl, enclosureType: enclosureType, imageUrl: imageUrl, state: state,
+            queuePosition: queuePosition, positionSeconds: progress.position, playedDuration: progress.duration,
+            completed: progress.completed, playbackUpdatedAt: playbackUpdatedAt, playbackSpeed: playbackSpeed
         )
     }
 }
@@ -205,7 +218,7 @@ enum PlayTimeFormatter {
     }
 }
 
-public enum EpisodeState: String, Decodable, Sendable {
+public enum EpisodeState: String, Codable, Sendable {
     case inbox
     case queued
     case archived
@@ -217,6 +230,17 @@ struct PlaybackUpdate: Encodable {
     let completed: Bool
     let playing: Bool
     let clientUpdatedAt: String
+}
+
+extension PlaybackUpdate {
+    /// Progress made earlier without the server. It is stamped with the moment of sending, because
+    /// the server refuses timestamps far from its own clock.
+    init(_ progress: OfflineProgress) {
+        self.init(
+            position: progress.position, duration: progress.duration, completed: progress.completed, playing: false,
+            clientUpdatedAt: Date().formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+        )
+    }
 }
 
 struct PlayedUpdate: Encodable {

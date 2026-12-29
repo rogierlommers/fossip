@@ -16,12 +16,13 @@ final class InMemoryConfigurationStore: ConfigurationStore {
 }
 
 extension AppModel {
-    /// A model that touches neither the Keychain nor the app's media cache directory.
+    /// A model that touches neither the Keychain nor the app's media cache and offline directories.
     @MainActor
     static func isolated(
         configuration: ServerConfiguration?,
         client: APIClient? = nil,
-        player: PlayerController = PlayerController()
+        player: PlayerController = PlayerController(),
+        offline: OfflineLibrary? = nil
     ) -> AppModel {
         let cacheDirectory = FileManager.default.temporaryDirectory
             .appending(path: "FossipTests-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -30,7 +31,8 @@ extension AppModel {
             client: client,
             player: player,
             store: InMemoryConfigurationStore(),
-            mediaCache: EpisodeMediaCache(directory: cacheDirectory)
+            mediaCache: EpisodeMediaCache(directory: cacheDirectory),
+            offline: offline ?? OfflineLibrary(directory: cacheDirectory.appending(path: "offline"))
         )
     }
 }
