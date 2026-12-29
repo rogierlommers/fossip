@@ -1,5 +1,5 @@
--- Hourly network traffic totals. direction is 'client' for requests CastDock's
--- clients send to the API and 'upstream' for requests CastDock sends to the
+-- Hourly network traffic totals. direction is 'client' for requests Fossip's
+-- clients send to the API and 'upstream' for requests Fossip sends to the
 -- internet. category is a fixed label; URLs, hosts and search terms are never
 -- stored. hour is the UTC start of the hour in the stored time layout.
 CREATE TABLE traffic_hourly (

@@ -35,12 +35,6 @@ services:
       FOSSIP_DISCOVERY_PROVIDER: ${FOSSIP_DISCOVERY_PROVIDER:-auto}
       FOSSIP_PODCASTINDEX_KEY: ${FOSSIP_PODCASTINDEX_KEY:-}
       FOSSIP_PODCASTINDEX_SECRET: ${FOSSIP_PODCASTINDEX_SECRET:-}
-      # Settings from before the rename to Fossip. They are passed on only so that
-      # startup refuses them, instead of running without a login, on another data
-      # directory, or on every interface.
-      CASTDOCK_AUTH_PASSWORD: ${CASTDOCK_AUTH_PASSWORD:-}
-      CASTDOCK_BIND_ADDRESS: ${CASTDOCK_BIND_ADDRESS:-}
-      CASTDOCK_DATA_DIR: ${CASTDOCK_DATA_DIR:-}
     ports:
       # FOSSIP_BIND_ADDRESS=127.0.0.1 keeps the service off the LAN.
       - "${FOSSIP_BIND_ADDRESS:-0.0.0.0}:${FOSSIP_PORT:-8080}:8080"

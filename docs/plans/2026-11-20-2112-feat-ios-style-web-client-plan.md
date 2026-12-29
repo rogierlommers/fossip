@@ -175,7 +175,7 @@ flowchart TB
 
 ### Sources and Research
 
-- GitHub issue [#27, "Extract webplayer as dedicated element"](https://github.com/rogierlommers/castdock/issues/27) establishes the separate static-client direction and the one-service production boundary.
+- The request to extract the web player as a dedicated element establishes the separate static-client direction and the one-service production boundary.
 - `docs/plans/2026-11-07-1513-ios-mvp-plan.md` records the native client's original product contract and platform-specific exclusions.
 - `clients/ios/Fossip/HomeView.swift`, `clients/ios/Fossip/AppModel.swift`, and `clients/ios/Fossip/PlayerController.swift` define the current shared listening interactions.
 - `web/templates/`, `web/static/`, and `internal/server/server.go` establish the web capabilities that must remain available after the transition.

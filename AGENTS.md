@@ -46,8 +46,6 @@
 - The System page uses an explicit configuration allow-list. Never enumerate environment variables or reflect configuration generically; future settings may contain secrets.
 - Authentication is optional only when both credential variables are empty. Never log or render credentials; sessions are opaque, persistent hashed records delivered through HttpOnly, SameSite cookies. The SPA shell, `/api/session`, and `/healthz` remain public so Sign In can render; protected data APIs and Swagger remain Go-enforced. Login attempts are limited per remote address in memory (`loginLimiter`: ten at once, then one every six seconds, answered with `429` and `Retry-After`); forwarded-for headers are not trusted, so clients behind one proxy share the allowance.
 
-- Fossip was called CastDock. What still carries that name does so on purpose: the `X-CastDock-Client` header the server also accepts (`clientHeader`), the applied migration 008, and the startup refusals of `CASTDOCK_*` settings (`internal/config/legacy.go`) and of a `castdock.db` without a `fossip.db` (`internal/storage/legacy.go`). Never turn those refusals into warnings: ignored credentials mean a server without authentication.
-
 ## Safety and Operations
 
 - Feed URLs, redirects, XML, episode descriptions, artwork, and enclosure URLs are untrusted input. Before adding fetching or rendering, define limits, timeouts, redirect checks, private-network policy, and HTML sanitization.

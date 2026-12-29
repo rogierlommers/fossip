@@ -183,18 +183,6 @@ Logs are written to stdout as human-readable `key=value` text. Set `FOSSIP_LOG_L
 
 At startup, Fossip logs the database migration check, every migration applied during that run, its duration, and a completion summary containing the current schema version and applied count. With debug logging enabled, already-applied migration files are listed as skipped.
 
-## Upgrading from CastDock
-
-Fossip was called CastDock before. The library, its database schema, and the API are unchanged, but the names around them are new:
-
-1. Stop CastDock and make a [backup](deploy/compose/README.md#backup-and-restore).
-2. Rename every `CASTDOCK_` setting to `FOSSIP_`, with the same value. Fossip refuses to start while an old name is set, so it never runs without the login you configured.
-3. Rename `castdock.db` to `fossip.db`, together with `castdock.db-wal` and `castdock.db-shm` if they exist, or point `FOSSIP_DATABASE_PATH` at the old file. Fossip refuses to start rather than create an empty library next to the old one.
-4. Use the image `rogierlommers/fossip`.
-5. Browsers need to sign in once more, and forget the Library sort order and Discover filter.
-
-Upgrade the server before the iOS and Mac apps: it still accepts installed CastDock apps, but an older server refuses changes made by the Fossip apps. The apps have new bundle identifiers (`org.rogierlommers.fossip` and `org.rogierlommers.fossip.macos`), so they install next to the CastDock apps: enter the server address again and delete the old apps. CarPlay needs a provisioning profile for the new identifier.
-
 ## GitHub CI and Docker Hub publishing
 
 `.github/workflows/ci-docker.yml` installs Node.js 24, verifies generated API types, runs frontend checks and Chromium tests, builds the embedded bundle, and then runs Go formatting, static analysis, and race-enabled tests before building a `linux/amd64` and `linux/arm64` container. Pull requests and runs on other branches build without publishing. Pushes to `main` and manually dispatched runs on `main` publish to [`rogierlommers/fossip`](https://hub.docker.com/r/rogierlommers/fossip). The workflow's actions are pinned to commits and the Dockerfile's base images to digests; Dependabot proposes the updates.
