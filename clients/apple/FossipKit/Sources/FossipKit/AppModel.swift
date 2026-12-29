@@ -28,6 +28,14 @@ public final class AppModel: ObservableObject {
     private var activeRefreshes = 0
     private var homeRequestsStarted = 0
     private var latestAppliedHomeRequest = 0
+    private let offline: OfflineLibrary
+    /// Progress by episode that the server has not accepted yet; also on disk, so it survives quitting.
+    private var unsentProgress: [Int64: OfflineProgress] = [:]
+    private var progressDelivery: Task<Void, Error>?
+    private var storedHome: HomeResponse?
+    /// How long the server may take before this device's own copy is used; tests shorten it.
+    /// A home server that is out of reach often does not refuse the connection but never answers.
+    var offlineAfter: Duration = .seconds(3)
 
     /// The app's model: connects with the configuration saved in the Keychain, if there is one.
     public convenience init() {
@@ -40,16 +48,26 @@ public final class AppModel: ObservableObject {
         client: APIClient? = nil,
         player: PlayerController = PlayerController(),
         store: any ConfigurationStore = KeychainStore(),
-        mediaCache: EpisodeMediaCache = EpisodeMediaCache()
+        mediaCache: EpisodeMediaCache = EpisodeMediaCache(),
+        offline: OfflineLibrary = OfflineLibrary()
     ) {
         self.configuration = configuration
         self.player = player
         keychain = store
         self.mediaCache = mediaCache
+        self.offline = offline
+        unsentProgress = offline.progress(server: configuration?.serverURL)
         apiClient = client ?? configuration.map { APIClient(configuration: $0) }
         player.onSyncCompleted = { [weak self] client, error in
             guard let self, self.apiClient === client else { return }
             self.recordSync(error: error)
+        }
+        player.onProgressUnsaved = { [weak self] episodeID, progress in
+            self?.keepUnsent(progress, for: episodeID)
+        }
+        player.onProgressSaved = { [weak self] episodeID, savedAt in
+            guard let self, let unsent = self.unsentProgress[episodeID], unsent.changedAt <= savedAt else { return }
+            self.forgetUnsent(episodeID)
         }
         player.cachedMediaURL = { [weak self] episode in
             guard let self else { return nil }
@@ -68,6 +86,9 @@ public final class AppModel: ObservableObject {
         }
         player.onEpisodeLoaded = { [weak self] episodeID in
             guard let self else { return }
+            // An episode finished without the server is still queued there, but not to the listener.
+            self.inbox.removeAll { self.isFinishedOffline($0) }
+            self.completeUpNext.removeAll { self.isFinishedOffline($0) }
             self.upNext = self.completeUpNext.filter { $0.id != episodeID }
         }
         player.onPlaybackCompleted = { [weak self] episodeID in
@@ -95,6 +116,7 @@ public final class AppModel: ObservableObject {
             let client = APIClient(configuration: configuration)
             let home = try await client.connect()
             try keychain.save(configuration)
+            forgetOfflineLibrary()
             self.configuration = configuration
             apiClient = client
             apply(home)
@@ -140,6 +162,12 @@ public final class AppModel: ObservableObject {
             activeRefreshes -= 1
             if activeRefreshes == 0 { isLoading = false }
         }
+        // Without an answer yet, Listen shows the lists of the last time instead of waiting for a timeout.
+        let fallback = hasLoadedHome ? nil : Task { [weak self, offlineAfter] in
+            try await Task.sleep(for: offlineAfter)
+            await self?.showStoredHome(for: apiClient)
+        }
+        defer { fallback?.cancel() }
         do {
             try await fetchLatestState(using: apiClient)
             guard !Task.isCancelled, self.apiClient === apiClient else { return false }
@@ -165,9 +193,115 @@ public final class AppModel: ObservableObject {
             }
         } catch {
             guard !Task.isCancelled, self.apiClient === apiClient else { return false }
+            await showStoredHome(for: apiClient)
+            guard !Task.isCancelled, self.apiClient === apiClient else { return false }
             errorMessage = error.localizedDescription
             recordSync(error: error.localizedDescription)
             return false
+        }
+    }
+
+    // MARK: Without the server
+
+    /// Shows the lists this device last received, if the server's own have not been loaded.
+    private func showStoredHome(for client: APIClient) async {
+        guard !hasLoadedHome, let home = await offline.home(server: configuration?.serverURL),
+              !Task.isCancelled, !hasLoadedHome, apiClient === client else { return }
+        show(HomeResponse(
+            inbox: home.inbox.map(withUnsentProgress).filter { !isFinishedOffline($0) },
+            upNext: home.upNext.map(withUnsentProgress).filter { !isFinishedOffline($0) }
+        ))
+    }
+
+    private func isFinishedOffline(_ episode: Episode) -> Bool {
+        unsentProgress[episode.id]?.completed == true
+    }
+
+    private func withUnsentProgress(_ episode: Episode) -> Episode {
+        guard let unsent = unsentProgress[episode.id], unsent.isNewer(than: episode) else { return episode }
+        return episode.applying(unsent)
+    }
+
+    private func keepUnsent(_ progress: OfflineProgress, for episodeID: Int64) {
+        if let known = unsentProgress[episodeID], known.changedAt > progress.changedAt || known == progress { return }
+        unsentProgress[episodeID] = progress
+        offline.saveProgress(unsentProgress, server: configuration?.serverURL)
+    }
+
+    private func forgetUnsent(_ episodeID: Int64) {
+        guard unsentProgress.removeValue(forKey: episodeID) != nil else { return }
+        offline.saveProgress(unsentProgress, server: configuration?.serverURL)
+    }
+
+    private func forgetOfflineLibrary() {
+        progressDelivery?.cancel()
+        progressDelivery = nil
+        unsentProgress = [:]
+        storedHome = nil
+        offline.clear()
+    }
+
+    /// Sends progress made while the server was out of reach, before its lists are read again.
+    /// Overlapping refreshes share one delivery.
+    private func deliverUnsentProgress(using client: APIClient) async throws {
+        if let progressDelivery { return try await progressDelivery.value }
+        guard !unsentProgress.isEmpty else { return }
+        let delivery = Task { try await sendUnsentProgress(using: client) }
+        progressDelivery = delivery
+        defer { if progressDelivery == delivery { progressDelivery = nil } }
+        try await delivery.value
+    }
+
+    private func sendUnsentProgress(using client: APIClient) async throws {
+        for (episodeID, progress) in unsentProgress.sorted(by: { $0.value.changedAt < $1.value.changedAt }) {
+            // The player sends the loaded episode's own unsaved progress.
+            if player.episode?.id == episodeID, player.isPlaying || player.unsavedProgress != nil { continue }
+            do {
+                if progress.isNewer(than: try await client.episode(id: episodeID)) {
+                    try Task.checkCancellation()
+                    guard unsentProgress[episodeID] == progress else { continue }
+                    _ = try await client.savePlayback(episodeID: episodeID, update: PlaybackUpdate(progress))
+                }
+            } catch APIError.server(404) {
+                // The podcast was unsubscribed meanwhile.
+            } catch APIError.server {
+                continue // Tried again on the next refresh.
+            }
+            try Task.checkCancellation()
+            if unsentProgress[episodeID] == progress { forgetUnsent(episodeID) }
+        }
+    }
+
+    /// Saves the episode being left and asks the server for the chosen one. With its audio on this
+    /// device the server gets `offlineAfter` to answer; nil means play this device's copy.
+    private func serverEpisode(_ id: Int64, client: APIClient, isDownloaded: Bool) async throws -> Episode? {
+        guard isDownloaded else {
+            await player.sync()
+            try Task.checkCancellation()
+            return try await client.episode(id: id)
+        }
+        do {
+            return try await withThrowingTaskGroup(of: Episode?.self) { [player, offlineAfter] group in
+                group.addTask {
+                    await player.sync()
+                    try Task.checkCancellation()
+                    return try await client.episode(id: id)
+                }
+                group.addTask {
+                    try await Task.sleep(for: offlineAfter)
+                    return nil
+                }
+                defer { group.cancelAll() }
+                return try await group.next() ?? nil
+            }
+        } catch let error as APIError {
+            switch error {
+            case .server(500...): return nil
+            default: throw error // The server answered, for example that the episode is gone.
+            }
+        } catch {
+            try Task.checkCancellation()
+            return nil
         }
     }
 
@@ -177,6 +311,8 @@ public final class AppModel: ObservableObject {
     }
 
     private func fetchLatestState(using client: APIClient) async throws {
+        try await deliverUnsentProgress(using: client)
+        guard apiClient === client else { return }
         let playbackRevision = player.playbackRevision
         homeRequestsStarted += 1
         let request = homeRequestsStarted
@@ -319,13 +455,17 @@ public final class AppModel: ObservableObject {
             return !Task.isCancelled && playRequestGeneration == generation && player.isPlaying
         }
         guard let apiClient else { return false }
-        await player.sync()
+        let isDownloaded = await player.cachedMediaURL?(episode) != nil
         guard !Task.isCancelled, playRequestGeneration == generation, self.apiClient === apiClient else { return false }
         do {
-            let latest = try await apiClient.episode(id: episode.id)
+            let latest = try await serverEpisode(episode.id, client: apiClient, isDownloaded: isDownloaded)
             try Task.checkCancellation()
             guard self.apiClient === apiClient, playRequestGeneration == generation else { return false }
-            await player.load(latest, client: apiClient, autoplay: true)
+            if latest == nil, let left = player.episode, let unsaved = player.unsavedProgress {
+                // It kept playing while the server was given time to answer.
+                keepUnsent(unsaved, for: left.id)
+            }
+            await player.load(withUnsentProgress(latest ?? episode), client: apiClient, autoplay: true)
             guard !Task.isCancelled, self.apiClient === apiClient, playRequestGeneration == generation else { return false }
             errorMessage = nil
             return player.episode?.id == episode.id && player.isPlaying
@@ -369,6 +509,7 @@ public final class AppModel: ObservableObject {
         // Best effort: disconnecting must also work when the server is gone.
         await apiClient?.logout()
         await mediaCache.clear()
+        forgetOfflineLibrary()
         keychain.clear()
         HTTPCookieStorage.shared.cookies?.forEach(HTTPCookieStorage.shared.deleteCookie)
         configuration = nil
@@ -401,6 +542,14 @@ public final class AppModel: ObservableObject {
     }
 
     private func apply(_ home: HomeResponse) {
+        if home != storedHome {
+            storedHome = home
+            offline.saveHome(home, server: configuration?.serverURL)
+        }
+        show(home)
+    }
+
+    private func show(_ home: HomeResponse) {
         inbox = home.inbox
         completeUpNext = home.upNext
         upNext = home.upNext.filter { $0.id != player.episode?.id }

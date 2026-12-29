@@ -76,6 +76,10 @@ public final class PlayerController: ObservableObject {
     var onPlaybackCompleted: ((Int64) -> Void)?
     var onEpisodeLoaded: ((Int64) -> Void)?
     var onSyncCompleted: ((APIClient, String?) -> Void)?
+    /// A save failed: this progress exists only on this device until a later save is accepted.
+    var onProgressUnsaved: ((Int64, OfflineProgress) -> Void)?
+    /// The server accepted an episode's progress as it was at this moment.
+    var onProgressSaved: ((Int64, Date) -> Void)?
     var cachedMediaURL: ((Episode) async -> URL?)?
     /// Called when the cached copy of an episode would not play, so the file can be deleted.
     var onCachedMediaFailed: ((Episode) async -> Void)?
@@ -124,6 +128,13 @@ public final class PlayerController: ObservableObject {
     /// When playback last changed on this device; decides whether unsaved progress or the server's copy is newer.
     private var lastPlaybackChangeAt = Date.distantPast
     private var hasUnsavedPlayback: Bool { playbackSyncRevision != savedPlaybackSyncRevision }
+    /// The loaded episode's progress that the server has not accepted, if there is any.
+    var unsavedProgress: OfflineProgress? {
+        guard let episode else { return nil }
+        let completed = unsavedCompletionEpisodeID == episode.id
+        guard completed || hasUnsavedPlayback else { return nil }
+        return progress(completed: completed)
+    }
     /// The change a save in flight is sending; a second request for the same change is not sent.
     private var savingPlaybackSyncRevision: Int?
     private var mediaLoadGeneration = 0
@@ -669,10 +680,12 @@ public final class PlayerController: ObservableObject {
 
         var retries = 0
         var response: PlaybackUpdateResponse?
+        let finished = progress(completed: true)
         while response == nil {
             do {
                 response = try await client.savePlayback(episodeID: episode.id, update: playbackUpdate(completed: true))
             } catch {
+                onProgressUnsaved?(episode.id, finished)
                 guard isCurrent() else { return }
                 errors.connectivity = error.localizedDescription
                 onSyncCompleted?(client, error.localizedDescription)
@@ -688,6 +701,7 @@ public final class PlayerController: ObservableObject {
         // Earlier attempts, now or when the episode ended, may have reached the server after all.
         let attemptedBefore = retries > 0 || unsavedCompletionEpisodeID == episode.id
         onSyncCompleted?(client, nil)
+        onProgressSaved?(episode.id, finished.changedAt)
         errors.clearConnectivity()
         // Runs after the next episode loads, so the refresh it starts sees the new episode.
         defer { onPlaybackCompleted?(episode.id) }
@@ -714,6 +728,15 @@ public final class PlayerController: ObservableObject {
         }
     }
 
+    private func progress(completed: Bool) -> OfflineProgress {
+        OfflineProgress(
+            position: completed ? max(duration, currentTime) : currentTime,
+            duration: duration,
+            completed: completed,
+            changedAt: lastPlaybackChangeAt
+        )
+    }
+
     private func playbackUpdate(completed: Bool) -> PlaybackUpdate {
         PlaybackUpdate(
             position: completed ? max(duration, currentTime) : currentTime,
@@ -734,15 +757,20 @@ public final class PlayerController: ObservableObject {
     private func save(completed: Bool) async {
         guard let episode, let client else { return }
         let revision = playbackSyncRevision
+        let progress = progress(completed: completed)
         savingPlaybackSyncRevision = revision
         defer { if savingPlaybackSyncRevision == revision { savingPlaybackSyncRevision = nil } }
         do {
             _ = try await client.savePlayback(episodeID: episode.id, update: playbackUpdate(completed: completed))
             onSyncCompleted?(client, nil)
+            onProgressSaved?(episode.id, progress.changedAt)
             savedPlaybackSyncRevision = max(savedPlaybackSyncRevision, revision)
             lastServerExchangeAt = Date()
             errors.clearConnectivity()
         } catch {
+            onProgressUnsaved?(episode.id, progress)
+            // Given up on, not refused: another episode was chosen and the server did not answer in time.
+            guard !Task.isCancelled else { return }
             errors.connectivity = error.localizedDescription
             onSyncCompleted?(client, error.localizedDescription)
         }

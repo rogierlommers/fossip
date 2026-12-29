@@ -34,12 +34,13 @@ The first launch asks for a server URL and optional Fossip credentials. Connecti
 - Last sync shows the last successful library refresh or playback sync. A failed sync replaces it with the latest error until a subsequent sync succeeds. Status is kept for the current connection in memory and resets on disconnect or app restart; media downloads and playback-speed changes do not update it.
 - Automatic server refresh whenever the app becomes active. Inbox and Up Next reload, and a paused Now Playing episode adopts the server's position and playback speed or clears if it was completed on another client. Active local playback is not restarted or repositioned by the refresh.
 - Cached artwork for active episodes and automatic Up Next audio downloads over Wi-Fi or cellular
-- Offline playback from cached audio, with cached artwork and audio deleted when an episode is archived. A cached file that will not play is deleted and the episode continues from the publisher's audio; a download keeps running across refreshes and stops only when its episode leaves the inbox and Up Next
+- Offline playback from cached audio: an episode whose audio is downloaded starts when the server does not answer within three seconds. After a launch without the server, Listen shows the Inbox and Up Next it last received. Progress and completions the server has not accepted are kept on the device, also when the app is quit, and are sent on the next refresh unless the server has newer progress. When an episode ends offline, choose the next one yourself; Up Next advances by itself only with the server
+- Cached artwork and audio are deleted when their episode is archived. A cached file that will not play is deleted and the episode continues from the publisher's audio; a download keeps running across refreshes and stops only when its episode leaves the inbox and Up Next
 - A System offline-cache overview listing every cached file, its episode, and its size
 - Background audio, Now Playing metadata and lock-screen controls
 - CarPlay audio templates for Up Next and Inbox, with shared playback and system Now Playing controls (requires Apple's CarPlay audio entitlement)
 - Play on an episode that has been paused for more than a few seconds (in the app, on the Lock Screen, or from a headset) first asks the server where it is, so it continues where another device stopped, or leaves Now Playing if it was finished there; without an answer within three seconds it plays from the position the phone has
-- An episode that ends while the phone is offline is marked played as soon as the server is reachable again (on the next refresh, or when you tap Play), as long as the app has not been quit in between
+- An episode that ends while the phone is offline is marked played as soon as the server is reachable again (on the next refresh, or when you tap Play)
 - Play/pause controls follow AVPlayer state and audio interruptions. If another app takes audio control, Fossip stays paused until you explicitly resume; returning to the app does not take audio back.
 
 Library management, Archive, Recent Published, Play History and OPML remain web-only in this milestone.
@@ -157,7 +158,8 @@ Check in CarPlay Simulator and then a real vehicle/head unit, while parked:
    appearance, and touch/rotary controls.
 6. Lose server connectivity: check empty-list error messages, stale loaded lists,
    selection failure, and recovery through Sync. Already loaded cached audio
-   should continue; new selections are not guaranteed offline.
+   should continue, and selecting another downloaded episode should start it after
+   at most a few seconds; an episode that is not downloaded reports an error.
 7. Disconnect/reconnect CarPlay during playback and during an episode request:
    ongoing audio should continue, canceled requests should not start an old
    selection, and reconnection should install a fresh interface. Also sign out on
