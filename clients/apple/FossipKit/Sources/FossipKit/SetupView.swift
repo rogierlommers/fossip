@@ -12,7 +12,7 @@ public struct SetupView: View {
         NavigationStack {
             Form {
                 Section("Fossip server") {
-                    TextField("Server address", text: $serverURL, prompt: Text(verbatim: "http://fossip.local:8080"))
+                    TextField("Server address", text: $serverURL, prompt: Text(verbatim: "https://fossip.example.com"))
                         .literalTextEntry(isURL: true)
                     Text("Use HTTPS whenever the server is reachable outside a trusted private network.")
                         .font(.caption)
