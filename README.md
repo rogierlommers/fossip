@@ -10,6 +10,8 @@ Fossip is a self-hosted podcast library and player for one person: a single Go b
 
 ## Features
 
+Built for self-hosting!
+
 - **Inbox → Up Next → Archive.** New episodes land in the Inbox; queue them, reorder by drag or keyboard, and finished episodes archive themselves.
 - **Playback that follows you.** Positions sync every few seconds between the web player and the iOS app.
 - **Chapters.** Read from Podlove Simple Chapters, Podcasting 2.0 JSON, or the MP3's own ID3 tags, with previous/next buttons and a seekable chapter list.
@@ -20,8 +22,6 @@ Fossip is a self-hosted podcast library and player for one person: a single Go b
 - **Native iOS app** with offline downloads for Up Next, lock-screen controls, and CarPlay.
 - **Native Mac app** with a sidebar, a Playback menu with keyboard shortcuts, and media-key control.
 - **Small and private.** One container, one SQLite file, optional login, and a OpenAPI/Swagger contract.
-
-> Built for self-hosting!
 
 ## Screenshots
 
