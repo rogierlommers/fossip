@@ -200,13 +200,18 @@ final class FossipTests: XCTestCase {
         let model = AppModel.isolated(configuration: try carPlayConfiguration(), client: client, player: player)
         player.cachedMediaURL = nil
         let controller = CarPlayController(model: model, presenter: StubCarPlayPresenter())
-        TestURLProtocol.requestHandler = { ok($0, carPlayBody(for: $0)) }
+        TestURLProtocol.requestHandler = { request in
+            // Any other status is a refused save, and the player then returns to the previous speed.
+            guard request.url!.path.hasSuffix("/playback-options") else { return ok(request, carPlayBody(for: request)) }
+            return (HTTPURLResponse(url: request.url!, statusCode: 204, httpVersion: nil, headerFields: nil)!, Data())
+        }
         defer { controller.disconnect(); player.stop(); TestURLProtocol.requestHandler = nil }
         await controller.connect()
         await player.load(try makeEpisode(), client: client)
         try await waitUntil { shownSpeed() == speedText(1.5) }
 
-        player.setPlaybackRate(2)
+        await player.setPlaybackRate(2)?.value
+        XCTAssertNil(player.playbackRateError)
         try await waitUntil { shownSpeed() == speedText(2) }
 
         let other = try JSONDecoder().decode(Episode.self, from: Data(episodeJSON(id: 5, speed: 1.1).utf8))

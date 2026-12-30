@@ -73,6 +73,10 @@ public final class PlayerController: ObservableObject {
     public var errorMessage: String? { errors.visibleMessage }
 
     public static let availablePlaybackRates: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+    /// The speeds to choose from, with `current` among them when another client set one in between.
+    static func playbackRates(including current: Double) -> [Double] {
+        availablePlaybackRates.contains(current) ? availablePlaybackRates : (availablePlaybackRates + [current]).sorted()
+    }
     /// A speed as every player screen shows it, such as "1.25×".
     public static func playbackRateText(_ rate: Double) -> String {
         rate.formatted(.number.precision(.fractionLength(0...2))) + "×"
@@ -552,6 +556,17 @@ public final class PlayerController: ObservableObject {
             await persistPlaybackRates(feedID: episode.feedId, client: client, generation: generation)
         }
         return speedUpdateTask
+    }
+
+    /// Applies a speed the server already stored for the podcast, when one of its episodes is loaded.
+    func adoptPlaybackRate(_ rate: Double, feedID: Int64) {
+        guard episode?.feedId == feedID, speedUpdateTask == nil else { return }
+        playbackRevision += 1
+        playbackRate = rate
+        confirmedPlaybackRate = rate
+        playbackRateError = nil
+        if isPlaying { player.rate = Float(rate) }
+        updateNowPlaying()
     }
 
     func stop() {

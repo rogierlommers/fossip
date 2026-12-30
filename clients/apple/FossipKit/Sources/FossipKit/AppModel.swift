@@ -394,6 +394,32 @@ public final class AppModel: ObservableObject {
         return succeeded
     }
 
+    /// Saves a podcast's playback speed. While one of its episodes is loaded the change goes through
+    /// the player, so it is heard at once and cannot race a speed chosen there.
+    func setPlaybackSpeed(_ speed: Double, feedID: Int64) async -> Bool {
+        guard let apiClient else { return false }
+        if let loaded = player.episode, loaded.feedId == feedID, let save = player.setPlaybackRate(speed) {
+            await save.value
+            if player.episode?.id == loaded.id {
+                guard player.playbackRateError == nil else { return false }
+                await refresh()
+                return true
+            }
+            // Loading another episode cancelled that save, so it may never have arrived.
+            guard self.apiClient === apiClient else { return false }
+        }
+        do {
+            try await apiClient.updatePlaybackSpeed(feedID: feedID, speed: speed)
+        } catch {
+            return false
+        }
+        guard self.apiClient === apiClient else { return false }
+        // An episode loaded while the request ran may still have the previous speed.
+        player.adoptPlaybackRate(speed, feedID: feedID)
+        await refresh()
+        return true
+    }
+
     /// Unsubscribes on the server, which deletes all of the feed's data, then drops this device's
     /// cached artwork and audio for the feed's episodes. A loaded episode of the feed is stopped.
     @discardableResult
