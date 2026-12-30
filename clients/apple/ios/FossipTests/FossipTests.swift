@@ -144,6 +144,65 @@ final class FossipTests: XCTestCase {
     }
 
     @MainActor
+    func testCarPlaySpeedStepsUpAndWrapsAround() {
+        XCTAssertEqual([1, 1.25, 1.5, 1.75, 2].map(CarPlayController.playbackRate(after:)), [1.25, 1.5, 1.75, 2, 1])
+        XCTAssertEqual(CarPlayController.playbackRate(after: 0.5), 1, "A slower speed set on the phone steps into the list.")
+        XCTAssertEqual(CarPlayController.playbackRate(after: 1.1), 1.25)
+        XCTAssertEqual(CarPlayController.playbackRate(after: 3), 1, "A faster speed set on the phone wraps around.")
+        XCTAssertTrue(CarPlayController.playbackRates.allSatisfy(PlayerController.availablePlaybackRates.contains))
+    }
+
+    @MainActor
+    func testCarPlaySpeedButtonSavesTheSpeedForThePodcastAndReportsAFailure() async throws {
+        let client = try makeClient()
+        let player = PlayerController(player: StubAVPlayer())
+        let model = AppModel.isolated(configuration: try carPlayConfiguration(), client: client, player: player)
+        player.cachedMediaURL = nil
+        let presenter = StubCarPlayPresenter()
+        let controller = CarPlayController(model: model, presenter: presenter)
+        let speedWrites = OSAllocatedUnfairLock(initialState: [String]())
+        let offline = OSAllocatedUnfairLock(initialState: false)
+        let latest = episodeJSON(speed: 1.5)
+        TestURLProtocol.requestHandler = { request in
+            let path = request.url!.path
+            if request.httpMethod != "GET", path.contains("/feeds/") {
+                if offline.withLock({ $0 }) { throw URLError(.notConnectedToInternet) }
+                speedWrites.withLock { $0.append(path) }
+                return (HTTPURLResponse(url: request.url!, statusCode: 204, httpVersion: nil, headerFields: nil)!, Data())
+            }
+            let body = path == "/api/home" ? #"{"inbox":[],"upNext":[]}"# : latest
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(body.utf8))
+        }
+        defer { controller.disconnect(); player.stop(); TestURLProtocol.requestHandler = nil }
+        await controller.connect()
+        XCTAssertTrue(CPNowPlayingTemplate.shared.nowPlayingButtons.first is CPNowPlayingPlaybackRateButton)
+
+        controller.stepPlaybackRate()
+        XCTAssertEqual(player.playbackRate, 1, "Without an episode there is no podcast to change.")
+        await player.load(try makeEpisode(), client: client)
+        XCTAssertEqual(player.playbackRate, 1.5)
+
+        controller.stepPlaybackRate()
+        XCTAssertEqual(player.playbackRate, 1.75, "The speed changes before the server answers.")
+        await player.setPlaybackRate(1.75)?.value
+        XCTAssertEqual(speedWrites.withLock { $0.count }, 1)
+        XCTAssertNil(player.playbackRateError)
+        XCTAssertTrue(presenter.errors.isEmpty)
+
+        offline.withLock { $0 = true }
+        let reported = expectation(description: "The failed save is reported once")
+        presenter.onError = { reported.fulfill() }
+        controller.stepPlaybackRate()
+        controller.stepPlaybackRate()
+        await fulfillment(of: [reported], timeout: 2)
+        XCTAssertEqual(player.playbackRate, 1.75, "A speed the server did not accept is undone.")
+        XCTAssertEqual(presenter.errors, ["The playback speed could not be saved."])
+
+        controller.disconnect()
+        XCTAssertTrue(CPNowPlayingTemplate.shared.nowPlayingButtons.isEmpty)
+    }
+
+    @MainActor
     func testCarPlayFailedSelectionCompletesAndShowsAnErrorWithoutStartingPlayback() async throws {
         let client = try makeClient()
         let player = PlayerController(player: StubAVPlayer())
@@ -297,6 +356,7 @@ private final class StubCarPlayPresenter: CarPlayTemplatePresenting {
     var shown: [CPTemplate] = []
     var errors: [String] = []
     var onSetRoot: (() -> Void)?
+    var onError: (() -> Void)?
 
     func setRoot(_ template: CPTemplate) async throws {
         root = template
@@ -304,5 +364,8 @@ private final class StubCarPlayPresenter: CarPlayTemplatePresenting {
     }
 
     func show(_ template: CPTemplate) async throws { shown.append(template) }
-    func showError(_ message: String) async throws { errors.append(message) }
+    func showError(_ message: String) async throws {
+        errors.append(message)
+        onError?()
+    }
 }
