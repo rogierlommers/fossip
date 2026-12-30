@@ -8,12 +8,13 @@ import xml.etree.ElementTree as ET
 
 PROJECT = Path(__file__).resolve().parents[1] / "Fossip.xcodeproj"
 VARIANTS = {
-    "Fossip": ("Debug", "Release", "", "Automatic"),
+    "Fossip": ("Debug", "Release", "", "Automatic", "Automatic"),
     "Fossip CarPlay": (
         "CarPlay Debug",
         "CarPlay Release",
         "Fossip/CarPlay.entitlements",
         "Manual",
+        "Automatic",
     ),
 }
 
@@ -23,7 +24,7 @@ def check(condition, message):
         raise SystemExit(message)
 
 
-for scheme, (debug, release, entitlements, signing_style) in VARIANTS.items():
+for scheme, (debug, release, entitlements, debug_style, release_style) in VARIANTS.items():
     tree = ET.parse(PROJECT / "xcshareddata" / "xcschemes" / f"{scheme}.xcscheme")
     for action in (
         "TestAction",
@@ -38,7 +39,7 @@ for scheme, (debug, release, entitlements, signing_style) in VARIANTS.items():
             f"{scheme}: {action} must use {expected}",
         )
 
-    for configuration in (debug, release):
+    for configuration, signing_style in ((debug, debug_style), (release, release_style)):
         output = subprocess.check_output(
             [
                 "xcodebuild",
