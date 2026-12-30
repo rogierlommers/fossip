@@ -73,6 +73,11 @@ public final class PlayerController: ObservableObject {
     public var errorMessage: String? { errors.visibleMessage }
 
     public static let availablePlaybackRates: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+    /// A speed as every player screen shows it, such as "1.25×".
+    public static func playbackRateText(_ rate: Double) -> String {
+        rate.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+
     var onPlaybackCompleted: ((Int64) -> Void)?
     var onEpisodeLoaded: ((Int64) -> Void)?
     var onSyncCompleted: ((APIClient, String?) -> Void)?
@@ -788,6 +793,15 @@ public final class PlayerController: ObservableObject {
         commands.skipForwardCommand.addTarget { [weak self] _ in Task { @MainActor in self?.seek(by: 15) }; return .success }
         commands.skipBackwardCommand.preferredIntervals = [15]
         commands.skipBackwardCommand.addTarget { [weak self] _ in Task { @MainActor in self?.seek(by: -15) }; return .success }
+        // Without this command the system does not know that the speed can change: CarPlay's own
+        // speed control follows it, not the rate in the Now Playing info alone.
+        commands.changePlaybackRateCommand.supportedPlaybackRates = Self.availablePlaybackRates.map { NSNumber(value: $0) }
+        commands.changePlaybackRateCommand.addTarget { [weak self] event in
+            guard let event = event as? MPChangePlaybackRateCommandEvent else { return .commandFailed }
+            let rate = Double(event.playbackRate)
+            Task { @MainActor in self?.setPlaybackRate(rate) }
+            return .success
+        }
     }
 
     private func updateNowPlaying() {

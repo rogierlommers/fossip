@@ -8,7 +8,10 @@ import UIKit
 protocol CarPlayTemplatePresenting: AnyObject {
     func setRoot(_ template: CPTemplate) async throws
     func show(_ template: CPTemplate) async throws
+    func showRoot() async throws
     func showError(_ message: String) async throws
+    /// Asks before `action` runs; it runs after the question has left the screen, so it can show an error.
+    func confirm(_ message: String, actionTitle: String, action: @escaping @MainActor () -> Void) async throws
 }
 
 @MainActor
@@ -36,6 +39,28 @@ final class CarPlayPresenter: CarPlayTemplatePresenting {
         guard succeeded else { throw PresentationError.failed }
     }
 
+    func showRoot() async throws {
+        guard interfaceController.templates.count > 1 else { return }
+        guard try await interfaceController.popToRootTemplate(animated: true) else { throw PresentationError.failed }
+    }
+
+    func confirm(_ message: String, actionTitle: String, action: @escaping @MainActor () -> Void) async throws {
+        guard interfaceController.presentedTemplate == nil else { return }
+        let confirm = CPAlertAction(title: actionTitle, style: .default) { [weak self] _ in
+            Task {
+                _ = try? await self?.interfaceController.dismissTemplate(animated: true)
+                action()
+            }
+        }
+        let cancel = CPAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+            Task { try? await self?.interfaceController.dismissTemplate(animated: true) }
+        }
+        let alert = CPAlertTemplate(titleVariants: [message], actions: [confirm, cancel])
+        guard try await interfaceController.presentTemplate(alert, animated: true) else {
+            throw PresentationError.failed
+        }
+    }
+
     func showError(_ message: String) async throws {
         guard interfaceController.presentedTemplate == nil else { return }
         let dismiss = CPAlertAction(title: "OK", style: .default) { [weak self] _ in
@@ -60,14 +85,13 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         var emptyTitle: String { self == .upNext ? "Nothing queued" : "Inbox zero" }
     }
 
-    /// The speeds the Now Playing button steps through. A short list, because the only way back is
-    /// around: the slower and faster speeds the server accepts stay on the phone.
-    static let playbackRates: [Double] = [1, 1.25, 1.5, 1.75, 2]
-
     let rootTemplate: CPTabBarTemplate
     let upNextTemplate = CPListTemplate(title: "Up Next", sections: [])
     let inboxTemplate = CPListTemplate(title: "Inbox", sections: [])
     private let nowPlayingQueueTemplate = CPListTemplate(title: "Up Next", sections: [])
+    /// The speeds to choose from. A list, because CarPlay allows no other template on top of Now Playing.
+    let speedTemplate = CPListTemplate(title: "Playback Speed", sections: [])
+    let chapters: NowPlayingChapters
     private let model: AppModel
     private let presenter: any CarPlayTemplatePresenting
     private let itemLimit: Int
@@ -75,6 +99,8 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
     private var refreshTask: Task<Void, Never>?
     private var selectionTask: Task<Void, Never>?
     private var speedTask: Task<Void, Never>?
+    private var playedTask: Task<Void, Never>?
+    private var lastControls: Controls?
     private var pages: [Collection: Int] = [:]
     private var lastSnapshot: Snapshot?
     private var isConnected = false
@@ -84,6 +110,7 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
     init(model: AppModel, presenter: any CarPlayTemplatePresenting, itemLimit: Int = CPListTemplate.maximumItemCount) {
         self.model = model
         self.presenter = presenter
+        chapters = NowPlayingChapters(model: model)
         self.itemLimit = max(2, itemLimit)
         rootTemplate = CPTabBarTemplate(templates: [upNextTemplate, inboxTemplate])
         super.init()
@@ -95,7 +122,7 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
 
     func connect() async {
         isConnected = true
-        observation = model.objectWillChange.merge(with: model.player.objectWillChange).sink { [weak self] _ in
+        observation = model.objectWillChange.merge(with: model.player.objectWillChange, chapters.objectWillChange).sink { [weak self] _ in
             // Published values change after objectWillChange; render on the next actor turn.
             Task { @MainActor [weak self] in
                 guard let self, self.isConnected else { return }
@@ -105,9 +132,6 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         CPNowPlayingTemplate.shared.add(self)
         CPNowPlayingTemplate.shared.isUpNextButtonEnabled = true
         CPNowPlayingTemplate.shared.upNextTitle = "Up Next"
-        CPNowPlayingTemplate.shared.updateNowPlayingButtons([
-            CPNowPlayingPlaybackRateButton { [weak self] _ in self?.stepPlaybackRate() }
-        ])
         updateTemplates()
         do {
             try await presenter.setRoot(rootTemplate)
@@ -128,12 +152,17 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         selectionTask = nil
         speedTask?.cancel()
         speedTask = nil
+        // Not cancelled: the listener asked for it, and a half-done request would leave the episode paused.
+        playedTask = nil
+        chapters.stop()
+        lastControls = nil
         CPNowPlayingTemplate.shared.updateNowPlayingButtons([])
         CPNowPlayingTemplate.shared.remove(self)
         // CarPlay disconnection must not stop the phone's shared audio player.
     }
 
     func requestRefresh() {
+        if isConnected { chapters.retryIfNeeded() }
         guard isConnected, refreshTask == nil, !isRefreshing else { return }
         refreshTask = Task { [weak self] in
             guard let self else { return }
@@ -153,6 +182,7 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
     }
 
     func updateTemplates() {
+        updateNowPlayingControls()
         let snapshot = Snapshot(
             configured: model.configuration != nil,
             loading: model.isLoading,
@@ -252,16 +282,101 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         }
     }
 
-    /// The next speed up, or the slowest one after the fastest.
-    static func playbackRate(after rate: Double) -> Double {
-        playbackRates.first { $0 > rate + 0.001 } ?? playbackRates[0]
+    // MARK: Now Playing controls
+
+    private func updateNowPlayingControls() {
+        guard isConnected else { return }
+        // Chapters are asked for here, by the connected display, and never by the player's load path.
+        // CarPlay does not tell when its own Now Playing screen opens, so a loaded episode is enough.
+        chapters.follow()
+        let controls = Controls(
+            hasEpisode: model.player.episode != nil,
+            playbackRate: model.player.playbackRate,
+            isMarkingPlayed: playedTask != nil,
+            hasChapters: !chapters.isEmpty,
+            hasNextChapter: chapters.hasNext
+        )
+        // The player publishes elapsed time every second; the buttons are replaced only when they change.
+        guard controls != lastControls else { return }
+        lastControls = controls
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons(controls.hasEpisode ? buttons(for: controls) : [])
+        updateSpeedList(current: controls.playbackRate)
     }
 
-    /// Changes the speed at once; the player saves it for the podcast and undoes it when that fails.
-    func stepPlaybackRate() {
-        guard isConnected, let episodeID = model.player.episode?.id,
-              let save = model.player.setPlaybackRate(Self.playbackRate(after: model.player.playbackRate)) else { return }
-        // Quick taps share one save, so only the last tap reports its failure.
+    private func buttons(for controls: Controls) -> [CPNowPlayingButton] {
+        // Not CPNowPlayingPlaybackRateButton: its label is the system's and reads 0x while paused.
+        let speed = CPNowPlayingImageButton(image: Self.speedImage(controls.playbackRate)) { [weak self] _ in
+            guard let self else { return }
+            self.show(self.speedTemplate)
+        }
+        let played = CPNowPlayingImageButton(image: Self.symbol("checkmark.circle", label: "Mark as played")) { [weak self] _ in
+            self?.confirmMarkPlayed()
+        }
+        played.isEnabled = !controls.isMarkingPlayed
+        guard controls.hasChapters else { return [speed, played] }
+        let next = CPNowPlayingImageButton(image: Self.symbol("forward.end.fill", label: "Next chapter")) { [weak self] _ in
+            self?.chapters.skipToNext()
+        }
+        next.isEnabled = controls.hasNextChapter
+        return [speed, played, next]
+    }
+
+    private static func symbol(_ name: String, label: String) -> UIImage {
+        let image = UIImage(systemName: name) ?? UIImage()
+        image.accessibilityLabel = label
+        return image
+    }
+
+    /// The speed as a single-color image, which CarPlay tints like a symbol. The image may be only
+    /// 20 points wide, so the narrow bold type is what keeps "1.25×" readable.
+    static func speedImage(_ rate: Double) -> UIImage {
+        let text = PlayerController.playbackRateText(rate) as NSString
+        let size = CPNowPlayingButtonMaximumImageSize
+        func attributes(_ pointSize: CGFloat) -> [NSAttributedString.Key: Any] {
+            [.font: UIFont.systemFont(ofSize: pointSize, weight: .bold, width: .compressed), .foregroundColor: UIColor.black]
+        }
+        let full = text.size(withAttributes: attributes(size.height))
+        // Never larger than "1.5×" would be, so short speeds do not stand out from longer ones.
+        let widest = max(full.width, ("1.5×" as NSString).size(withAttributes: attributes(size.height)).width)
+        let pointSize = size.height * min(1, size.width / widest, size.height / full.height)
+        let fitted = text.size(withAttributes: attributes(pointSize))
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            text.draw(
+                at: CGPoint(x: (size.width - fitted.width) / 2, y: (size.height - fitted.height) / 2),
+                withAttributes: attributes(pointSize)
+            )
+        }.withRenderingMode(.alwaysTemplate)
+    }
+
+    private func updateSpeedList(current: Double) {
+        var rates = PlayerController.availablePlaybackRates
+        // Another client may have set a speed in between; it is listed too, so one is always checked.
+        if !rates.contains(current) { rates = (rates + [current]).sorted() }
+        let items = rates.map { rate in
+            let item = CPListItem(
+                text: PlayerController.playbackRateText(rate),
+                detailText: nil,
+                image: nil,
+                accessoryImage: rate == current ? UIImage(systemName: "checkmark") : nil,
+                accessoryType: .none
+            )
+            item.userInfo = rate
+            item.handler = { [weak self] _, completion in
+                defer { completion() }
+                self?.selectPlaybackRate(rate)
+            }
+            return item
+        }
+        speedTemplate.updateSections([CPListSection(items: items)])
+    }
+
+    /// Changes the speed at once and returns to Now Playing; the player saves it for the podcast
+    /// and undoes it when that fails.
+    private func selectPlaybackRate(_ rate: Double) {
+        guard isConnected else { return }
+        show(CPNowPlayingTemplate.shared)
+        guard let episodeID = model.player.episode?.id, let save = model.player.setPlaybackRate(rate) else { return }
+        // Quick choices share one save, so only the last one reports its failure.
         speedTask?.cancel()
         speedTask = Task { [weak self] in
             await save.value
@@ -270,6 +385,44 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
             do { try await self.presenter.showError("The playback speed could not be saved.") }
             catch { self.logger.error("Could not present the CarPlay speed error.") }
         }
+    }
+
+    /// Asks first, like the phone: a mistaken tap would stop playback and archive the episode.
+    func confirmMarkPlayed() {
+        guard isConnected, playedTask == nil, let episode = model.player.episode else { return }
+        Task { [weak self] in
+            guard let self, self.isConnected else { return }
+            do {
+                try await self.presenter.confirm("Mark this episode as played?", actionTitle: "Mark as Played") { [weak self] in
+                    self?.markPlayed(episode.id)
+                }
+            } catch {
+                self.logger.error("Could not present the CarPlay played confirmation.")
+            }
+        }
+    }
+
+    /// Nothing is loaded afterwards, as on the phone, so the display returns to the lists to choose from.
+    private func markPlayed(_ episodeID: Int64) {
+        // The episode may have ended while the question was open; the next one was not meant.
+        guard isConnected, playedTask == nil, model.player.episode?.id == episodeID else { return }
+        playedTask = Task { [weak self] in
+            guard let self else { return }
+            let succeeded = await self.model.markNowPlayingAsPlayed()
+            guard self.isConnected else { return }
+            self.playedTask = nil
+            self.updateTemplates()
+            do {
+                if !succeeded {
+                    try await self.presenter.showError("The episode could not be marked as played.")
+                } else if self.model.player.episode == nil {
+                    try await self.presenter.showRoot()
+                }
+            } catch {
+                self.logger.error("Could not present the CarPlay played result.")
+            }
+        }
+        updateTemplates()
     }
 
     private func show(_ template: CPTemplate) {
@@ -283,6 +436,15 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
 
     func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
         show(nowPlayingQueueTemplate)
+    }
+
+    /// What the Now Playing buttons and the speed list show.
+    private struct Controls: Equatable {
+        let hasEpisode: Bool
+        let playbackRate: Double
+        let isMarkingPlayed: Bool
+        let hasChapters: Bool
+        let hasNextChapter: Bool
     }
 
     private struct Snapshot: Equatable {

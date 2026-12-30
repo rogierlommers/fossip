@@ -14,9 +14,6 @@ struct NowPlayingSection: View {
     @State private var showsChapters = false
     @State private var showsArtwork = false
 
-    /// Poll a pending lookup every few seconds, for about a minute.
-    private static let chapterPollInterval: Duration = .seconds(5)
-    private static let chapterPollLimit = 12
     @State private var confirmsMarkPlayed = false
     @State private var isMarkingPlayed = false
 
@@ -192,14 +189,7 @@ struct NowPlayingSection: View {
     /// Loads chapters for the shown episode, polling briefly while the server is still looking them up.
     private func refreshChapters(for episodeID: Int64) async {
         chapters = []
-        for attempt in 0..<Self.chapterPollLimit {
-            if attempt > 0 {
-                do { try await Task.sleep(for: Self.chapterPollInterval) } catch { return }
-            }
-            guard let result = try? await loadChapters(episodeID), !Task.isCancelled else { return }
-            chapters = result.listed
-            if !result.isPending { return }
-        }
+        _ = await ChapterLookup.poll { try await loadChapters(episodeID) } update: { chapters = $0 }
     }
 
     static func chapterTitle(_ chapter: Chapter, index: Int) -> String {
@@ -280,7 +270,7 @@ struct NowPlayingSection: View {
     }
 
     static func rateText(_ rate: Double) -> String {
-        rate.formatted(.number.precision(.fractionLength(0...2))) + "×"
+        PlayerController.playbackRateText(rate)
     }
 
     static func clock(_ seconds: Double) -> String {

@@ -61,10 +61,21 @@ episode just as the phone does. Sync and Now Playing are also available from the
 list navigation bar. **More episodes** and **Previous** page within the system's
 list-item limit without changing server queue order.
 
-The speed button on Now Playing steps through 1×, 1.25×, 1.5×, 1.75× and 2×, then
-starts again at 1×. The speed is saved for the podcast, like on the phone; when
-the server does not accept it, the previous speed returns and an alert says so.
-Slower and faster speeds are set on the phone.
+Now Playing has up to three buttons of its own while an episode is loaded:
+
+- **Speed** shows the current speed, also while paused, and opens a list with the
+  same speeds as the phone, the current one checked. Choosing one returns to Now
+  Playing. The speed is saved for the podcast; when the server does not accept it,
+  the previous speed returns and an alert says so.
+- **Mark as played** asks for confirmation, like the phone. Playback then stops, the
+  episode is archived, and the display returns to Up Next and Inbox; the next
+  episode does not start by itself. When it fails, an alert says so and the episode
+  stays loaded, paused.
+- **Next chapter** is there only when the episode has listed chapters, and appears
+  when they arrive later. In the last chapter it is dimmed. Chapters are requested
+  while CarPlay is connected and an episode is loaded, and polled for about a
+  minute, as on the phone; Sync, or returning to Fossip on the car display, asks
+  again if no final answer came.
 
 An unconfigured app asks for setup on the iPhone while parked. Empty lists show
 loading or sync-error messages as appropriate; already loaded lists remain
@@ -156,8 +167,11 @@ Check in CarPlay Simulator and then a real vehicle/head unit, while parked:
 3. Select an episode from each tab: verify title, server position, feed speed,
    play/pause, and ±15-second remote seeking. Return to the phone and confirm it
    reflects the same playback; complete a queued episode and confirm advancement.
-   Tap the speed button while playing and while paused: verify the audio, the
-   speed the button shows, and the speed on the phone.
+   Choose a speed while playing and while paused: verify the audio, the speed the
+   button shows (also legible at arm's length), and the speed on the phone. Change
+   it on the phone and load an episode of another podcast: the button follows.
+   Skip through the chapters up to the last one, and load an episode without
+   chapters: the button disappears. Mark an episode as played, canceling first.
 4. Open Now Playing's Up Next button repeatedly, select another episode, and
    navigate back. Verify no duplicate-template or navigation-depth errors.
 5. With a library larger than the list limit, use More episodes and Previous;
