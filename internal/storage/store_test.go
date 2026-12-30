@@ -241,6 +241,41 @@ func TestConcurrentLaterRefreshesDoNotFailWithBusy(t *testing.T) {
 	}
 }
 
+// Feed saves take turns in Go, because SQLite's own lock is polled without a
+// queue and a waiting save could run out of busy_timeout.
+func TestFeedSavesTakeTurns(t *testing.T) {
+	ctx := context.Background()
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())
+	if err != nil {
+		t.Fatalf("Open() error = %v", err)
+	}
+	t.Cleanup(func() { store.Close() })
+	feed, _, err := store.AddFeed(ctx, "https://example.com/feed.xml")
+	if err != nil {
+		t.Fatalf("AddFeed() error = %v", err)
+	}
+	parsed := podcast.ParsedFeed{Title: "Example"}
+
+	store.feedSave <- struct{}{} // another save is running
+	cancelled, cancel := context.WithTimeout(ctx, 20*time.Millisecond)
+	defer cancel()
+	if err := store.SaveParsedFeed(cancelled, feed.ID, parsed, true); !errors.Is(err, context.DeadlineExceeded) || !strings.Contains(err.Error(), "wait for feed save") {
+		t.Fatalf("SaveParsedFeed() while another runs = %v, want a cancelled wait", err)
+	}
+	<-store.feedSave
+
+	// Failed and successful saves both give up their turn.
+	if err := store.SaveParsedFeed(ctx, feed.ID+1, parsed, true); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("SaveParsedFeed() of an unknown feed = %v, want ErrNotFound", err)
+	}
+	if err := store.SaveParsedFeed(ctx, feed.ID, parsed, true); err != nil {
+		t.Fatalf("SaveParsedFeed() error = %v", err)
+	}
+	if len(store.feedSave) != 0 {
+		t.Fatal("SaveParsedFeed() kept its turn")
+	}
+}
+
 func TestLaterRefreshWithoutDatedEpisodesKeepsInbox(t *testing.T) {
 	ctx := context.Background()
 	store, err := Open(ctx, filepath.Join(t.TempDir(), "fossip.db"), discardLogger())

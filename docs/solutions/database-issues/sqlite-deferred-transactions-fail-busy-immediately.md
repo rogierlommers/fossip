@@ -43,6 +43,16 @@ transactions still read concurrently under WAL.
 `TestConcurrentLaterRefreshesDoNotFailWithBusy` saves several feeds
 concurrently as later refreshes and reproduces the error without the setting.
 
+## Later: waiting saves could still time out
+
+With immediate transactions a save waits, but SQLite does not queue waiting
+connections: each one polls, and on a slow machine an unlucky save could lose
+its turn until `busy_timeout` ran out (seen in CI as `begin feed save: database
+is locked` after more than five seconds). `SaveParsedFeed` therefore takes
+`Store.feedSave` first, so feed saves queue in Go, a waiting save can be
+cancelled, and it holds no pooled connection meanwhile. Other writes still
+compete with at most one feed save.
+
 ## Prevention
 
 - Use `BeginTx` only for transactions that write; a read-only transaction now

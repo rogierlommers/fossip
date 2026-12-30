@@ -31,6 +31,11 @@ var (
 type Store struct {
 	db     *sql.DB
 	logger *slog.Logger
+	// feedSave holds one token while a feed is saved. SQLite has one writer and
+	// no queue for it: waiting connections poll until busy_timeout runs out, so
+	// with several workers saving large feeds an unlucky one could fail. A
+	// channel instead of a mutex lets a waiting save be cancelled.
+	feedSave chan struct{}
 }
 
 func Open(ctx context.Context, path string, logger *slog.Logger) (*Store, error) {
@@ -60,7 +65,7 @@ func Open(ctx context.Context, path string, logger *slog.Logger) (*Store, error)
 	db.SetMaxIdleConns(4)
 	db.SetConnMaxLifetime(0)
 
-	store := &Store{db: db, logger: logger}
+	store := &Store{db: db, logger: logger, feedSave: make(chan struct{}, 1)}
 	if err := db.PingContext(ctx); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("ping sqlite: %w", err)
@@ -430,6 +435,13 @@ func renumberQueueTx(ctx context.Context, tx *sql.Tx) error {
 const backCatalogueGrace = 7 * 24 * time.Hour
 
 func (s *Store) SaveParsedFeed(ctx context.Context, feedID int64, parsed podcast.ParsedFeed, initialRefresh bool) error {
+	// Taken before a connection, so waiting saves leave the pool to readers.
+	select {
+	case s.feedSave <- struct{}{}:
+		defer func() { <-s.feedSave }()
+	case <-ctx.Done():
+		return fmt.Errorf("wait for feed save: %w", ctx.Err())
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin feed save: %w", err)
