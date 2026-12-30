@@ -42,6 +42,7 @@ clients/apple/ios/Fossip.xcodeproj/project.xcworkspace/xcuserdata/rlommers.xcuse
 # Apple clients: Swift package build output and per-user Xcode state
 /clients/apple/FossipKit/.build/
 /clients/apple/FossipKit/.swiftpm/
+/clients/apple/macos/build/
 xcuserdata/
 
 # Web client dependencies, generated bundles, and test artifacts

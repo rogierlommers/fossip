@@ -47,6 +47,8 @@ The app sends `X-Fossip-Client: macos`, so the server's System page lists its re
 
 The app runs in the App Sandbox with three entitlements: outgoing network connections, and read/write access to files the user picks (OPML import and export). It needs no restricted entitlement, so automatic signing with any team works, including a Personal Team. To use your own team, change `DEVELOPMENT_TEAM` in the target's build settings.
 
+To release the app outside Xcode, see [Releasing the Mac app](release/README.md).
+
 ## Differences from the iOS app
 
 - No CarPlay, and no audio session or background task handling: macOS has neither.

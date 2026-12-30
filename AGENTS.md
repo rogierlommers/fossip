@@ -23,6 +23,7 @@
 - Test iOS: `xcodebuild -project clients/apple/ios/Fossip.xcodeproj -scheme Fossip -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test` (CarPlay and the app's scene setup only; shared code is tested through FossipKit)
 - Test the shared Apple code: `swift test --package-path clients/apple/FossipKit` (macOS); on iOS, `(cd clients/apple/FossipKit && xcodebuild -scheme FossipKit -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test)`
 - Build macOS: `xcodebuild -project clients/apple/macos/Fossip.xcodeproj -scheme Fossip -destination 'platform=macOS' build`
+- Package the Mac app without a certificate: `clients/apple/macos/release/release.sh dry-run 0.1.0` (`build` signs and notarizes, `publish` creates the GitHub release; see `clients/apple/macos/release/README.md`)
 - Keep this order for final verification: web install, API freshness, web check, web tests, browser tests, web build, format, vet, tests, race tests, then Compose validation when Docker is available.
 
 ## Boundaries
