@@ -2,6 +2,16 @@
 
 Native SwiftUI Mac app for the Fossip self-hosted podcast server.
 
+## Install
+
+On macOS 15 or newer, with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask rogierlommers/tap/fossip
+```
+
+The signed app is also on the [releases page](https://github.com/rogierlommers/fossip/releases). It needs a running Fossip server.
+
 ## Open in Xcode
 
 Open `Fossip.xcodeproj`, select the `Fossip` scheme and **My Mac**, then run. The project targets macOS 15 and has no third-party dependencies. From the repository root:

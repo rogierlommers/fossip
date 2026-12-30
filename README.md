@@ -106,6 +106,16 @@ The image has a health check: every 30 seconds Docker requests `/healthz` inside
 > [!WARNING]
 > Authentication is optional and disabled when credentials are empty. Keep unauthenticated deployments on a trusted private network. Even with login enabled, prefer HTTPS through a trusted reverse proxy or private overlay network so credentials and session cookies are not sent over plaintext HTTP. Login attempts are limited per remote address (ten at once, then one every six seconds); behind a reverse proxy all clients share that allowance.
 
+### Mac app
+
+With the server running, install the Mac app (macOS 15 or newer) with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask rogierlommers/tap/fossip
+```
+
+On first launch, enter your server's address and your login if you set one. `brew upgrade --cask fossip` installs new versions.
+
 ## Opinionated by design
 
 Fossip is deliberately focused on personal self-hosting, not multi-tenant SaaS or broad podcast-platform compatibility. It assumes one trusted user, one service, SQLite, direct publisher audio streaming, and the Inbox → Up Next → Archive workflow described in [How Fossip works](docs/how-it-works.md). Defaults favor a small private deployment, understandable operations, and portable data over cloud scale or extensive customization. If those constraints match how you want to listen, Fossip aims to provide a coherent experience rather than a collection of interchangeable modes.
