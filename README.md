@@ -23,6 +23,51 @@ Fossip is a self-hosted podcast library and player for one person: a single Go b
 
 > Built for self-hosting!
 
+## Screenshots
+
+### Web
+
+![Listen in the web app, with the Inbox and the mini player](docs/screenshots/web-listen.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web-player.png" alt="Full web player with artwork, seek bar and actions"><br><sub>Full player</sub></td>
+    <td width="50%"><img src="docs/screenshots/web-library.png" alt="Library with ten podcast subscriptions"><br><sub>Library</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web-discover.png" alt="Discover page with trending podcasts"><br><sub>Discover</sub></td>
+    <td width="50%"><img src="docs/screenshots/web-statistics.png" alt="Library statistics and trivia"><br><sub>Statistics</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web-events.png" alt="Live list of network events on the System page"><br><sub>Network events</sub></td>
+    <td width="50%"><img src="docs/screenshots/web-traffic.png" alt="Network traffic chart on the System page"><br><sub>Network traffic</sub></td>
+  </tr>
+</table>
+
+### iPhone
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/ios-listen.png" alt="Listen on iPhone with Now Playing and the Inbox"><br><sub>Listen</sub></td>
+    <td width="25%"><img src="docs/screenshots/ios-library.png" alt="Podcast subscriptions on iPhone"><br><sub>Library</sub></td>
+    <td width="25%"><img src="docs/screenshots/ios-statistics.png" alt="Library statistics on iPhone"><br><sub>Statistics</sub></td>
+    <td width="25%"><img src="docs/screenshots/ios-discover.png" alt="Trending podcasts on iPhone"><br><sub>Discover</sub></td>
+  </tr>
+</table>
+
+### Mac
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/macos-listen.png" alt="Listen on the Mac with Now Playing and the Inbox"><br><sub>Listen</sub></td>
+    <td width="50%"><img src="docs/screenshots/macos-library.png" alt="Podcast subscriptions on the Mac"><br><sub>Library</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/macos-statistics.png" alt="Library statistics on the Mac"><br><sub>Statistics</sub></td>
+    <td width="50%"><img src="docs/screenshots/macos-discover.png" alt="Trending podcasts on the Mac"><br><sub>Discover</sub></td>
+  </tr>
+</table>
+
 ## Quick start
 
 Try it without keeping any data:
