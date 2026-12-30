@@ -8,7 +8,7 @@ usage() {
   cat >&2 <<'USAGE'
 Usage: release.sh dry-run <version>   build and package without Developer ID or notarization
        release.sh build   <version>   build, sign, notarize, and package; publishes nothing
-       release.sh publish <version>   create the GitHub release from an earlier build
+       release.sh publish <version>   create the GitHub release from an earlier build and update the Homebrew tap
 USAGE
   exit 2
 }
@@ -27,6 +27,7 @@ printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || fail "the vers
 RELEASE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 MACOS_DIR=$(dirname -- "$RELEASE_DIR")
 REPO=rogierlommers/fossip
+TAP_URL=https://github.com/rogierlommers/homebrew-tap.git
 NOTARY_PROFILE=${FOSSIP_NOTARY_PROFILE:-fossip-notary}
 TAG="macos-v$VERSION"
 
@@ -48,9 +49,31 @@ if [ "$COMMAND" = publish ]; then
   grep -q "\"$SHA256\"" "$CASK" || fail "$ZIP does not match the checksum in $CASK"
   git fetch --quiet origin main
   git merge-base --is-ancestor "$COMMIT" origin/main || fail "commit $COMMIT is not on origin/main yet; push it first"
-  gh release create "$TAG" "$ZIP" --repo "$REPO" --target "$COMMIT" \
-    --title "Fossip for Mac $VERSION" --generate-notes
-  echo "Published $TAG. Now copy $CASK to Casks/fossip.rb in the homebrew-tap repository."
+
+  # Cloned before anything is published, so an unreachable tap stops the release early.
+  TAP_DIR=$(mktemp -d)
+  trap 'rm -rf "$TAP_DIR"' EXIT
+  git clone --quiet --depth 1 "$TAP_URL" "$TAP_DIR"
+
+  # A second run after a failed tap update finds the release already there and only finishes the tap.
+  if PUBLISHED=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].digest' 2>/dev/null); then
+    [ "$PUBLISHED" = "sha256:$SHA256" ] || fail "$TAG is already published with another zip; release a new version"
+    echo "$TAG is already published with this zip."
+  else
+    gh release create "$TAG" "$ZIP" --repo "$REPO" --target "$COMMIT" \
+      --title "Fossip for Mac $VERSION" --generate-notes
+  fi
+
+  mkdir -p "$TAP_DIR/Casks"
+  cp "$CASK" "$TAP_DIR/Casks/fossip.rb"
+  git -C "$TAP_DIR" add Casks/fossip.rb
+  if git -C "$TAP_DIR" diff --cached --quiet; then
+    echo "The Homebrew tap already has this cask."
+  else
+    git -C "$TAP_DIR" commit --quiet -m "feat: Update Fossip to $VERSION"
+    git -C "$TAP_DIR" push --quiet origin HEAD || fail "the tap was not updated; run publish again to retry"
+    echo "Updated the Homebrew tap to $VERSION."
+  fi
   exit 0
 fi
 

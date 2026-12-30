@@ -30,7 +30,7 @@ Then push the commit to `main` and publish that same build:
 clients/apple/macos/release/release.sh publish 0.1.0
 ```
 
-Copy `clients/apple/macos/build/0.1.0/fossip.rb` to `Casks/fossip.rb` in the tap, push it, and test the installation:
+This creates the GitHub release and then pushes the new cask to the tap. If the tap update fails, run the same command again: it keeps the published release and only finishes the tap. Then test the installation (`brew upgrade --cask fossip` when it is already installed):
 
 ```sh
 brew install --cask rogierlommers/tap/fossip
