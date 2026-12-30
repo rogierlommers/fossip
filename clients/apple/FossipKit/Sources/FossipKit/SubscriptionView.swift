@@ -23,7 +23,19 @@ struct SubscriptionView: View {
     var body: some View {
         List {
             if let feed {
-                Section { header(for: feed) }
+                Section {
+                    header(for: feed)
+                        // Otherwise the divider starts at the publisher link's text.
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                    if let speed = feed.playbackSpeed {
+                        SubscriptionSpeedPicker(
+                            player: model.player,
+                            feedID: feed.id,
+                            speed: Binding(get: { speed }, set: { self.feed?.playbackSpeed = $0 }),
+                            onSaved: { await list.reload() }
+                        )
+                    }
+                }
             }
             Section(feed.map { "\($0.episodeCount) \($0.episodeCount == 1 ? "episode" : "episodes")" } ?? "Episodes") {
                 PagedEpisodeRows(
@@ -124,6 +136,54 @@ struct SubscriptionView: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// The podcast's playback speed. While one of its episodes is loaded this shows the player's speed,
+/// which can also be changed from Now Playing, the Playback menu or CarPlay.
+private struct SubscriptionSpeedPicker: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var player: PlayerController
+    let feedID: Int64
+    @Binding var speed: Double
+    let onSaved: () async -> Void
+
+    @State private var savingSpeed: Double?
+    @State private var saveFailed = false
+
+    private var loadedSpeed: Double? { player.episode?.feedId == feedID ? player.playbackRate : nil }
+    private var shownSpeed: Double { savingSpeed ?? loadedSpeed ?? speed }
+
+    var body: some View {
+        Picker("Playback speed", selection: Binding(get: { shownSpeed }, set: { save($0) })) {
+            ForEach(PlayerController.playbackRates(including: shownSpeed), id: \.self) { rate in
+                Text(PlayerController.playbackRateText(rate)).tag(rate)
+            }
+        }
+        .pickerStyle(.menu)
+        .disabled(savingSpeed != nil)
+        // Keeps the last speed on screen when the player moves on to another podcast.
+        .onChange(of: loadedSpeed) { _, loaded in
+            if let loaded { speed = loaded }
+        }
+        if saveFailed {
+            Label("The playback speed could not be saved.", systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
+    }
+
+    private func save(_ rate: Double) {
+        guard savingSpeed == nil, rate != shownSpeed else { return }
+        savingSpeed = rate
+        saveFailed = false
+        Task {
+            let saved = await model.setPlaybackSpeed(rate, feedID: feedID)
+            if saved { speed = rate }
+            saveFailed = !saved
+            savingSpeed = nil
+            if saved { await onSaved() }
+        }
     }
 }
 
