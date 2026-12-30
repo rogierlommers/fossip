@@ -83,6 +83,21 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 	}
 }
 
+func TestLoadReadsStarterPodcasts(t *testing.T) {
+	for raw, want := range map[string]int{"": 0, "0": 0, "10": 10, " 25 ": 25} {
+		t.Setenv("FOSSIP_STARTER_PODCASTS", raw)
+		if cfg, err := Load(); err != nil || cfg.StarterPodcasts != want {
+			t.Errorf("%q: StarterPodcasts = %d, %v, want %d", raw, cfg.StarterPodcasts, err, want)
+		}
+	}
+	for _, raw := range []string{"-1", "26", "true", "ten"} {
+		t.Setenv("FOSSIP_STARTER_PODCASTS", raw)
+		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "FOSSIP_STARTER_PODCASTS") {
+			t.Errorf("%q: Load() error = %v, want one naming the setting", raw, err)
+		}
+	}
+}
+
 func TestDefaultFeedLimitAllowsLargePodcastFeeds(t *testing.T) {
 	if defaultMaxFeedBytes != 32<<20 {
 		t.Fatalf("defaultMaxFeedBytes = %d, want %d", defaultMaxFeedBytes, 32<<20)

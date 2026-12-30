@@ -34,6 +34,9 @@ type Service struct {
 	importMu      sync.Mutex
 	importStateMu sync.Mutex
 	lastImport    *ImportProgress
+
+	// starters tracks the background job that adds starter podcasts.
+	starters sync.WaitGroup
 }
 
 type ImportResult struct {
@@ -172,9 +175,10 @@ func (s *Service) StartRefreshAll() bool {
 	return true
 }
 
-// WaitForRefreshes waits for running library refreshes and OPML imports to
-// settle; call it after canceling the application context.
+// WaitForRefreshes waits for running library refreshes, OPML imports and
+// starter podcasts to settle; call it after canceling the application context.
 func (s *Service) WaitForRefreshes() {
+	s.starters.Wait()
 	s.refreshAllMu.Lock()
 	s.refreshAllMu.Unlock()
 	s.importMu.Lock()

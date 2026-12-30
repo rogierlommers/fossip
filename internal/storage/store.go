@@ -255,32 +255,43 @@ func (s *Store) migrate(ctx context.Context) error {
 // whichever way it was added (subscribe or OPML import): a show is either
 // subscribed or saved for later, never both.
 func (s *Store) AddFeed(ctx context.Context, rawURL string) (podcast.Feed, bool, error) {
-	now := formatTime(time.Now())
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return podcast.Feed{}, false, fmt.Errorf("begin feed insert: %w", err)
 	}
 	defer tx.Rollback()
-	result, err := tx.ExecContext(ctx, `
-		INSERT INTO feeds(url, created_at, updated_at) VALUES (?, ?, ?)
-		ON CONFLICT(url) DO NOTHING`, rawURL, now, now)
+	created, err := insertFeedTx(ctx, tx, rawURL, false)
 	if err != nil {
-		return podcast.Feed{}, false, fmt.Errorf("insert feed: %w", err)
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return podcast.Feed{}, false, fmt.Errorf("feed rows affected: %w", err)
-	}
-	if rows == 1 {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM saved_podcasts WHERE feed_key = ?", podcast.FeedKey(rawURL)); err != nil {
-			return podcast.Feed{}, false, fmt.Errorf("remove saved podcast: %w", err)
-		}
+		return podcast.Feed{}, false, err
 	}
 	if err := tx.Commit(); err != nil {
 		return podcast.Feed{}, false, fmt.Errorf("commit feed insert: %w", err)
 	}
 	feed, err := s.FeedByURL(ctx, rawURL)
-	return feed, rows == 1, err
+	return feed, created, err
+}
+
+// insertFeedTx is the one place a subscription is created, so every way of
+// subscribing also clears the show from the saved-for-later list.
+func insertFeedTx(ctx context.Context, tx *sql.Tx, rawURL string, starter bool) (bool, error) {
+	now := formatTime(time.Now())
+	result, err := tx.ExecContext(ctx, `
+		INSERT INTO feeds(url, starter, created_at, updated_at) VALUES (?, ?, ?, ?)
+		ON CONFLICT(url) DO NOTHING`, rawURL, starter, now, now)
+	if err != nil {
+		return false, fmt.Errorf("insert feed: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("feed rows affected: %w", err)
+	}
+	if rows == 0 {
+		return false, nil
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM saved_podcasts WHERE feed_key = ?", podcast.FeedKey(rawURL)); err != nil {
+		return false, fmt.Errorf("remove saved podcast: %w", err)
+	}
+	return true, nil
 }
 
 func (s *Store) FeedByURL(ctx context.Context, rawURL string) (podcast.Feed, error) {
@@ -457,6 +468,18 @@ func (s *Store) SaveParsedFeed(ctx context.Context, feedID int64, parsed podcast
 	if rows, _ := result.RowsAffected(); rows == 0 {
 		return ErrNotFound
 	}
+	// A starter podcast's first refresh leaves its newest episode in the inbox,
+	// so a new library has something to play.
+	starterGUID, hasStarterEpisode := "", false
+	if initialRefresh {
+		var starter bool
+		if err := tx.QueryRowContext(ctx, "SELECT starter FROM feeds WHERE id = ?", feedID).Scan(&starter); err != nil {
+			return fmt.Errorf("read starter mark: %w", err)
+		}
+		if starter {
+			starterGUID, hasStarterEpisode = podcast.StarterEpisode(parsed.Episodes, time.Now())
+		}
+	}
 	for _, episode := range parsed.Episodes {
 		var published any
 		if episode.PublishedAt != nil {
@@ -465,6 +488,9 @@ func (s *Store) SaveParsedFeed(ctx context.Context, feedID int64, parsed podcast
 		newEpisodeState := podcast.EpisodeStateInbox
 		if initialRefresh || (backCatalogueBefore != nil && episode.PublishedAt != nil && episode.PublishedAt.Before(*backCatalogueBefore)) {
 			newEpisodeState = podcast.EpisodeStateArchived
+		}
+		if hasStarterEpisode && episode.GUID == starterGUID {
+			newEpisodeState = podcast.EpisodeStateInbox
 		}
 		// A changed chapters document or enclosure, or a feed that used to carry
 		// inline chapters, invalidates earlier lookups. Stored rows stay until a

@@ -572,7 +572,8 @@ export interface paths {
         /**
          * Report the running or most recent OPML import since the service started
          * @description Import progress lives in memory. `job` is absent when no import has run
-         *     since startup. Clients poll this while `job.state` is `running`.
+         *     since startup. Adding the starter podcasts of a new library
+         *     (`FOSSIP_STARTER_PODCASTS`) is reported as an import too. Clients poll this while `job.state` is `running`.
          */
         get: operations["getOPMLImportStatusAPI"];
         put?: never;

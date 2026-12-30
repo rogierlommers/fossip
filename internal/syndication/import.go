@@ -32,7 +32,8 @@ type ImportFailure struct {
 	Message string
 }
 
-// ImportProgress describes one OPML import. Total counts the feed URLs in the
+// ImportProgress describes one OPML import, or the starter podcasts being
+// added, which count as an import of their feeds. Total counts the feed URLs in the
 // document and Processed counts the URLs whose outcome is known: skipped and
 // failed subscriptions immediately, new subscriptions once their first fetch
 // has finished. Imported counts new subscriptions, including ones whose first
@@ -105,42 +106,49 @@ func (s *Service) StartImport(urls []string) (ImportProgress, error) {
 
 	go func() {
 		defer s.importMu.Unlock()
-		s.run(s.appContext, feeds, func(feed podcast.Feed, err error) {
-			s.updateImport(func(p *ImportProgress) {
-				switch {
-				case errors.Is(err, context.Canceled):
-					return
-				case err != nil:
-					p.recordFailure(feed.URL, err)
-				default:
-					p.Refreshed++
-				}
-				p.Processed++
-			})
-		})
-		s.updateImport(func(p *ImportProgress) {
-			finished := time.Now().UTC()
-			p.FinishedAt = &finished
-			p.State = ImportCompleted
-			if remaining := p.Total - p.Processed; remaining > 0 {
-				p.State = ImportCanceled
-				p.Canceled = remaining
-				p.Processed = p.Total
-			}
-		})
-		final, _ := s.ImportStatus()
-		s.logger.Info("OPML import complete",
-			"import_id", final.ID,
-			"state", final.State,
-			"new", final.Imported,
-			"skipped", final.Skipped,
-			"refreshed", final.Refreshed,
-			"failed", final.Failed,
-			"canceled", final.Canceled,
-			"duration", final.FinishedAt.Sub(final.StartedAt),
-		)
+		s.fetchImported(feeds, "OPML import complete")
 	}()
 	return progress.clone(), nil
+}
+
+// fetchImported runs the first fetch of the feeds the current import added,
+// keeps its progress and logs the outcome under message. The caller holds
+// importMu.
+func (s *Service) fetchImported(feeds []podcast.Feed, message string) {
+	s.run(s.appContext, feeds, func(feed podcast.Feed, err error) {
+		s.updateImport(func(p *ImportProgress) {
+			switch {
+			case errors.Is(err, context.Canceled):
+				return
+			case err != nil:
+				p.recordFailure(feed.URL, err)
+			default:
+				p.Refreshed++
+			}
+			p.Processed++
+		})
+	})
+	s.updateImport(func(p *ImportProgress) {
+		finished := time.Now().UTC()
+		p.FinishedAt = &finished
+		p.State = ImportCompleted
+		if remaining := p.Total - p.Processed; remaining > 0 {
+			p.State = ImportCanceled
+			p.Canceled = remaining
+			p.Processed = p.Total
+		}
+	})
+	final, _ := s.ImportStatus()
+	s.logger.Info(message,
+		"import_id", final.ID,
+		"state", final.State,
+		"new", final.Imported,
+		"skipped", final.Skipped,
+		"refreshed", final.Refreshed,
+		"failed", final.Failed,
+		"canceled", final.Canceled,
+		"duration", final.FinishedAt.Sub(final.StartedAt),
+	)
 }
 
 // ImportStatus returns the running or most recent import since startup.

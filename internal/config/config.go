@@ -18,6 +18,7 @@ const (
 	defaultHTTPTimeout  = 20 * time.Second
 	defaultMaxFeedBytes = int64(32 << 20)
 	defaultMaxOPMLBytes = int64(5 << 20)
+	maxStarterPodcasts  = 25
 )
 
 // Discovery providers, as resolved from FOSSIP_DISCOVERY_PROVIDER.
@@ -50,6 +51,9 @@ type Config struct {
 	DiscoveryProvider  string
 	PodcastIndexKey    string
 	PodcastIndexSecret string
+	// StarterPodcasts is how many popular podcasts a new library starts with;
+	// zero adds none.
+	StarterPodcasts int
 }
 
 func Load() (Config, error) {
@@ -93,6 +97,15 @@ func Load() (Config, error) {
 			errs = append(errs, fmt.Errorf("FOSSIP_REFRESH_CONCURRENCY must be between 1 and 32"))
 		} else {
 			cfg.RefreshConcurrency = value
+		}
+	}
+
+	if raw := strings.TrimSpace(os.Getenv("FOSSIP_STARTER_PODCASTS")); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 0 || value > maxStarterPodcasts {
+			errs = append(errs, fmt.Errorf("FOSSIP_STARTER_PODCASTS must be between 0 and %d", maxStarterPodcasts))
+		} else {
+			cfg.StarterPodcasts = value
 		}
 	}
 

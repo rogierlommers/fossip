@@ -138,6 +138,9 @@ func run() error {
 		serverErrors <- httpServer.ListenAndServe()
 	}()
 	chapterService.Start()
+	if cfg.StarterPodcasts > 0 {
+		feedService.StartStarterPodcasts(store, popularFeeds(meter, logger), cfg.StarterPodcasts)
+	}
 	if cfg.RefreshInterval > 0 {
 		go scheduleRefresh(ctx, logger, feedService, cfg.RefreshInterval)
 	}
@@ -160,6 +163,26 @@ func run() error {
 			return nil
 		}
 		return err
+	}
+}
+
+// popularFeeds reads Apple's chart for the starter podcasts. It is always
+// Apple, whatever directory Discover uses: the chart needs no key. The whole
+// chart is requested because some entries have no public feed.
+func popularFeeds(meter *traffic.Meter, logger *slog.Logger) syndication.PopularFeeds {
+	apple := discovery.NewApple()
+	apple.WrapTransport(traffic.Wrapper(meter, "Directory lookup"))
+	chart := discovery.NewService(apple, nil, discovery.Options{Logger: logger})
+	return func(ctx context.Context) ([]string, error) {
+		results, err := chart.Trending(ctx, discovery.TrendingQuery{Limit: discovery.MaxLimit})
+		if err != nil {
+			return nil, err
+		}
+		urls := make([]string, len(results))
+		for index, result := range results {
+			urls[index] = result.FeedURL
+		}
+		return urls, nil
 	}
 }
 
