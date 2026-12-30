@@ -102,20 +102,23 @@ Configure the server and manage the library on the phone while parked.
    Identifiers & Profiles. The repository's default bundle identifier is
    `org.rogierlommers.fossip`; use the identifier associated with your own account
    if building under a different team.
-3. Generate and download a provisioning profile for that identifier containing
-   `com.apple.developer.carplay-audio`.
-4. Select the **Fossip CarPlay** scheme. In the Fossip target's **Build
-   Settings**, configure your team and provisioning profile specifically for
-   **CarPlay Debug** and **CarPlay Release**, not **All** configurations. These
-   configurations use manual signing and `Fossip/CarPlay.entitlements`; its
-   audio entitlement must match your profile. Verify **CarPlay Audio** in
-   **Signing & Capabilities** for the CarPlay configurations. Leave the ordinary
-   Debug and Release configurations on automatic signing without entitlements.
+3. Select the **Fossip CarPlay** scheme and set your own team if you are not
+   building with the repository's.
+   - **CarPlay Release** (Profile and Archive) signs automatically: Xcode, or
+     Xcode Cloud, gets a profile that contains `com.apple.developer.carplay-audio`
+     once the capability is enabled for the identifier. An archive is signed for
+     development; distributing it signs it again for App Store Connect.
+   - **CarPlay Debug** (Run, Test and Analyze) signs manually. To run it on a
+     phone, download a development profile with the entitlement and choose it for
+     that configuration only.
+
+   Leave the ordinary Debug and Release configurations on automatic signing
+   without entitlements.
 
 | Scheme | Run / Test / Analyze | Profile / Archive | App signing |
 | --- | --- | --- | --- |
 | Fossip | Debug | Release | Automatic; no CarPlay entitlement |
-| Fossip CarPlay | CarPlay Debug | CarPlay Release | Manual; CarPlay audio entitlement |
+| Fossip CarPlay | CarPlay Debug | CarPlay Release | Debug manual, Release automatic; CarPlay audio entitlement |
 
 Both schemes build the same app and use the same bundle identifier, so installing
 one replaces the other rather than creating a second app. Selecting a scheme does
