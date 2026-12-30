@@ -67,7 +67,7 @@ public final class PlayerController: ObservableObject {
     @Published public private(set) var currentTime: Double = 0
     @Published public private(set) var duration: Double = 0
     @Published public private(set) var playbackRate: Double = 1
-    @Published private(set) var playbackRateError: String?
+    @Published public private(set) var playbackRateError: String?
     @Published private var errors = PlayerErrorState()
 
     public var errorMessage: String? { errors.visibleMessage }
@@ -797,7 +797,9 @@ public final class PlayerController: ObservableObject {
             MPMediaItemPropertyAlbumTitle: episode.podcastTitle,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Float(playbackRate) : 0
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Float(playbackRate) : 0,
+            // The rate above is 0 while paused; this one tells the system the speed Play will use.
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: Float(playbackRate)
         ]
         if let nowPlayingArtwork { info[MPMediaItemPropertyArtwork] = nowPlayingArtwork }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info

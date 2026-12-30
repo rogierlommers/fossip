@@ -60,6 +60,10 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         var emptyTitle: String { self == .upNext ? "Nothing queued" : "Inbox zero" }
     }
 
+    /// The speeds the Now Playing button steps through. A short list, because the only way back is
+    /// around: the slower and faster speeds the server accepts stay on the phone.
+    static let playbackRates: [Double] = [1, 1.25, 1.5, 1.75, 2]
+
     let rootTemplate: CPTabBarTemplate
     let upNextTemplate = CPListTemplate(title: "Up Next", sections: [])
     let inboxTemplate = CPListTemplate(title: "Inbox", sections: [])
@@ -70,6 +74,7 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
     private var observation: AnyCancellable?
     private var refreshTask: Task<Void, Never>?
     private var selectionTask: Task<Void, Never>?
+    private var speedTask: Task<Void, Never>?
     private var pages: [Collection: Int] = [:]
     private var lastSnapshot: Snapshot?
     private var isConnected = false
@@ -100,6 +105,9 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         CPNowPlayingTemplate.shared.add(self)
         CPNowPlayingTemplate.shared.isUpNextButtonEnabled = true
         CPNowPlayingTemplate.shared.upNextTitle = "Up Next"
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons([
+            CPNowPlayingPlaybackRateButton { [weak self] _ in self?.stepPlaybackRate() }
+        ])
         updateTemplates()
         do {
             try await presenter.setRoot(rootTemplate)
@@ -118,6 +126,9 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
         refreshTask = nil
         selectionTask?.cancel()
         selectionTask = nil
+        speedTask?.cancel()
+        speedTask = nil
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons([])
         CPNowPlayingTemplate.shared.remove(self)
         // CarPlay disconnection must not stop the phone's shared audio player.
     }
@@ -238,6 +249,26 @@ final class CarPlayController: NSObject, @preconcurrency CPNowPlayingTemplateObs
             } catch {
                 self.logger.error("Could not present the CarPlay playback result.")
             }
+        }
+    }
+
+    /// The next speed up, or the slowest one after the fastest.
+    static func playbackRate(after rate: Double) -> Double {
+        playbackRates.first { $0 > rate + 0.001 } ?? playbackRates[0]
+    }
+
+    /// Changes the speed at once; the player saves it for the podcast and undoes it when that fails.
+    func stepPlaybackRate() {
+        guard isConnected, let episodeID = model.player.episode?.id,
+              let save = model.player.setPlaybackRate(Self.playbackRate(after: model.player.playbackRate)) else { return }
+        // Quick taps share one save, so only the last tap reports its failure.
+        speedTask?.cancel()
+        speedTask = Task { [weak self] in
+            await save.value
+            guard let self, self.isConnected, !Task.isCancelled,
+                  self.model.player.episode?.id == episodeID, self.model.player.playbackRateError != nil else { return }
+            do { try await self.presenter.showError("The playback speed could not be saved.") }
+            catch { self.logger.error("Could not present the CarPlay speed error.") }
         }
     }
 

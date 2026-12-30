@@ -61,6 +61,11 @@ episode just as the phone does. Sync and Now Playing are also available from the
 list navigation bar. **More episodes** and **Previous** page within the system's
 list-item limit without changing server queue order.
 
+The speed button on Now Playing steps through 1×, 1.25×, 1.5×, 1.75× and 2×, then
+starts again at 1×. The speed is saved for the podcast, like on the phone; when
+the server does not accept it, the previous speed returns and an alert says so.
+Slower and faster speeds are set on the phone.
+
 An unconfigured app asks for setup on the iPhone while parked. Empty lists show
 loading or sync-error messages as appropriate; already loaded lists remain
 browsable after a failed refresh and are labeled as stale. Failed episode
@@ -74,7 +79,7 @@ reachable from the phone while away from home; CarPlay does not change credentia
 or expose your server publicly.
 
 This MVP does not add Siri media intents, artwork on the car display, queue
-editing, server setup, show notes, or custom playback-speed controls in CarPlay.
+editing, server setup, or show notes in CarPlay.
 Configure the server and manage the library on the phone while parked.
 
 ### Entitlement and signing
@@ -151,6 +156,8 @@ Check in CarPlay Simulator and then a real vehicle/head unit, while parked:
 3. Select an episode from each tab: verify title, server position, feed speed,
    play/pause, and ±15-second remote seeking. Return to the phone and confirm it
    reflects the same playback; complete a queued episode and confirm advancement.
+   Tap the speed button while playing and while paused: verify the audio, the
+   speed the button shows, and the speed on the phone.
 4. Open Now Playing's Up Next button repeatedly, select another episode, and
    navigate back. Verify no duplicate-template or navigation-depth errors.
 5. With a library larger than the list limit, use More episodes and Previous;
