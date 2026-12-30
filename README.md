@@ -4,7 +4,9 @@
 [![Docker Hub](https://img.shields.io/docker/pulls/rogierlommers/fossip)](https://hub.docker.com/r/rogierlommers/fossip)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A self-hosted podcast library and player for one person.** Fossip is a single Go binary with SQLite that subscribes to your podcasts, keeps an Inbox and an Up Next queue, remembers where you stopped, and plays everything in the browser or a native iPhone and CarPlay app.
+**Your podcasts, on your own server.**
+
+Fossip is a self-hosted podcast library and player for one person: a single Go binary with SQLite that subscribes to your podcasts, keeps an Inbox and an Up Next queue, remembers where you stopped, and plays everything in the browser, the native iPhone app with CarPlay, or the native Mac app. It is designed to run in a Docker container.
 
 ## Features
 
