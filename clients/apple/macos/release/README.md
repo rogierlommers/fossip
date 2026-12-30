@@ -38,8 +38,6 @@ brew install --cask rogierlommers/tap/fossip
 
 Use the full name in instructions to users: Homebrew requires trust for third-party taps, and the full name trusts only this cask. Never replace the zip of a published release, because the cask's checksum would no longer match; release a new version instead.
 
-After the first release, add the install command to the main README and the Mac app's README.
-
 ## Trying the script without a certificate
 
 `release.sh dry-run 0.1.0` does everything except Developer ID signing and notarization, and writes to `build/dry-run-0.1.0/`. The result is for local use only; `publish` never uses it.
