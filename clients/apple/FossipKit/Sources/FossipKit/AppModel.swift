@@ -380,7 +380,7 @@ public final class AppModel: ObservableObject {
     }
 
     @discardableResult
-    func markNowPlayingAsPlayed() async -> Bool {
+    public func markNowPlayingAsPlayed() async -> Bool {
         guard let episode = player.episode else { return false }
         player.pauseForPlayedTransition()
         let succeeded = await mutate(removingCachedMediaFor: episode.id) { try await $0.markPlayed(id: episode.id) }
